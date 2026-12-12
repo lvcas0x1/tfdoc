@@ -18,7 +18,7 @@ fmt:
 	gofmt -w cmd internal
 
 # Allowed licenses for dependencies (design D17). MPL-2.0 modules are used unmodified.
-ALLOWED_LICENSES := MIT,Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,MPL-2.0
+ALLOWED_LICENSES := MIT,Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,MPL-2.0,Unicode-DFS-2016
 GO_LICENSES := github.com/google/go-licenses/v2@v2.0.1
 
 licenses:
