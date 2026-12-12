@@ -20,6 +20,9 @@ fmt:
 # Allowed licenses for dependencies (design D17). MPL-2.0 modules are used unmodified.
 ALLOWED_LICENSES := MIT,Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,MPL-2.0,Unicode-DFS-2016
 GO_LICENSES := github.com/google/go-licenses/v2@v2.0.1
+# Packages whose license go-licenses cannot classify, verified by hand:
+# github.com/segmentio/asm is MIT-0 (OSI-approved), via the MCP Go SDK.
+GO_LICENSES_IGNORE := --ignore github.com/segmentio/asm
 
 licenses:
-	go run $(GO_LICENSES) check ./... --allowed_licenses=$(ALLOWED_LICENSES)
+	go run $(GO_LICENSES) check ./... --allowed_licenses=$(ALLOWED_LICENSES) $(GO_LICENSES_IGNORE)

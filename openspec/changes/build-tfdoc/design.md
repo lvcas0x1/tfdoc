@@ -142,6 +142,7 @@ tfdoc is published under the MIT License. Licenses of direct dependencies were c
 - MIT (dashboard): React Router, Shiki, `@catppuccin/palette`, the Catppuccin Shiki themes, Vitest, Testing Library.
 - MCP go-sdk is in transition from MIT to Apache-2.0, so both apply.
 - Unicode-DFS-2016: the Unicode data tables in `github.com/apparentlymart/go-textseg/v15`, an indirect dependency of hcl/v2 and go-cty (the module itself is MIT). SPDX lists it as OSI-approved (https://spdx.org/licenses/Unicode-DFS-2016.html), so it is on the CI allow list with MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, and MPL-2.0. Found by the license check on 2026-12-12.
+- MIT-0: `github.com/segmentio/asm`, reached through the MCP Go SDK (`segmentio/encoding`). go-licenses cannot classify MIT-0, so the Makefile ignores this package after manual verification of its LICENSE (https://github.com/segmentio/asm/blob/main/LICENSE); SPDX lists MIT-0 as OSI-approved (https://spdx.org/licenses/MIT-0.html). Its own dependencies are still checked.
 
 All are compatible with an MIT project. MPL-2.0 is file-level copyleft. Mozilla's MPL 2.0 FAQ Q8 allows distributing executables that include unmodified MPL code under a license of your choosing, provided recipients are told where to get the MPL source (https://www.mozilla.org/en-US/MPL/2.0/FAQ/). Therefore:
 - MPL files are never vendored with modifications.
