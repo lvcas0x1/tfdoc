@@ -274,3 +274,59 @@ func TestCheckRuleCompileError(t *testing.T) {
 	write(t, repo, ".tfdoc/rules/bad.rego", "package tfdoc.rules\ndeny contains if {")
 	expect(t, runCheck(t, repo), check.CheckPrinciple, check.Error, check.Human, "compile rules")
 }
+
+// Scenario: Outdated comment.
+func TestCheckContradictingComment(t *testing.T) {
+	repo := copyRepo(t)
+	edit(t, repo, "modules/s3-bucket/main.tf", "# 監査要件", "# 監査要件で 7 日保持")
+	rep := runCheck(t, repo)
+	f := expect(t, rep, check.CheckComment, check.Warning, check.Human, `says 7, but fact backup_restore.noncurrent_days__data is 90`)
+	if f.File != "docs/services/prod/s3.facts.yaml" {
+		t.Fatalf("file = %s", f.File)
+	}
+	for _, x := range rep.Findings {
+		if x.Check == check.CheckComment && x.Severity == check.Error {
+			t.Fatal("a contradicting comment must only warn")
+		}
+	}
+}
+
+// Task 4.7: the examples in docs/document-format.md pass tfdoc check.
+func TestDocumentFormatExamples(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("..", "..", "docs", "document-format.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	docText := string(b)
+	repo := copyRepo(t)
+	fixture, err := os.ReadFile(filepath.Join(repo, prodDoc))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Every fact-link snippet and the ADR example in the document must
+	// appear verbatim in the example document that check verifies.
+	for _, snippet := range []string{
+		`旧バージョンは[90 日間](../../../envs/prod.tfvars#L8 "tf:backup_restore.noncurrent_days__data")保持する。`,
+		`[99.9%](https://aws.amazon.com/s3/sla/ "tf:sla.uptime_percent__standard_classes")を約束する。`,
+		`目標復旧時点は[15 分](#declared "decl:rpo_minutes")とする。`,
+		"#### ADR-s3-001: 旧バージョンの保持期間\n\n- status: accepted\n- date: 2026-12-13",
+	} {
+		if !strings.Contains(docText, snippet) {
+			t.Fatalf("docs/document-format.md lost the snippet %q", snippet)
+		}
+		if !strings.Contains(string(fixture), snippet) {
+			t.Fatalf("example document does not contain the documented snippet %q", snippet)
+		}
+	}
+	if rep := runCheck(t, repo); rep.HasErrors() {
+		t.Fatalf("example document fails check: %+v", rep.Findings)
+	}
+	// Every check name in the catalogue table exists.
+	for _, name := range []string{check.CheckConfig, check.CheckFactsFile, check.CheckUnmapped, check.CheckDocument, check.CheckOrphan,
+		check.CheckFrontMatter, check.CheckStructure, check.CheckNotApplicable, check.CheckRequired, check.CheckFactLink, check.CheckBareValue,
+		check.CheckADR, check.CheckPrinciple, check.CheckStale, check.CheckUnknownFact, check.CheckPending, check.CheckComment} {
+		if !strings.Contains(docText, "| `"+name+"` |") {
+			t.Errorf("check catalogue lacks %s", name)
+		}
+	}
+}

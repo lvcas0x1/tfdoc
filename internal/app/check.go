@@ -66,6 +66,7 @@ func Check(opts CheckOptions) (*check.Report, error) {
 				rep.Add(check.Finding{Severity: check.Error, Assignee: check.Agent, Check: check.CheckFactsFile, Env: env.Name, Service: name,
 					File: facts.FilePath(env.Name, name), Message: "facts file is out of date; run tfdoc scan"})
 			}
+			rep.Add(check.Comments(env.Name, name, facts.FilePath(env.Name, name), svc.Chapters)...)
 			docRel := DocPath(env.Name, name)
 			src, err := os.ReadFile(filepath.Join(opts.RepoRoot, filepath.FromSlash(docRel)))
 			if os.IsNotExist(err) {
