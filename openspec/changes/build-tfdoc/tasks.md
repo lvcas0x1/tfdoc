@@ -45,13 +45,13 @@
 
 ## 6. Agent integration
 
-- [ ] 6.1 Write the Skill source (procedure from the agent-integration spec, style.md usage, fact links, ADR drafting, draft-only chapters, check then lock) and render it to `.claude/skills/tfdoc/SKILL.md` and `.agents/skills/tfdoc/SKILL.md` with `name` and `description`; verify both files are generated and the frontmatter parses
-- [ ] 6.2 Implement `tfdoc hook claude-post-tool-use` reading `tool_input.file_path` and scanning only `.tf`/`.tfvars`; verify with recorded hook input JSON for both scenarios
-- [ ] 6.3 Implement `tfdoc hook claude-stop` emitting `{"decision":"block","reason":...}` for agent-assigned errors, with the stop counter reset on `stop_hook_active: false`; verify the stale-chapter, human-only-error, and fourth-attempt scenarios
-- [ ] 6.4 Verify the Codex `PostToolUse` and `Stop` hook input and blocking output formats in https://learn.chatgpt.com/docs/hooks, then implement the Codex adapter for the hook subcommands; verify with recorded Codex hook input
-- [ ] 6.5 Generate the `AGENTS.md` tfdoc section and a pre-commit hook running `tfdoc check`; verify the commit-with-stale-documents scenario in a temporary git repository
+- [x] 6.1 Write the Skill source (procedure from the agent-integration spec, style.md usage, fact links, ADR drafting, draft-only chapters, check then lock) and render it to `.claude/skills/tfdoc/SKILL.md` and `.agents/skills/tfdoc/SKILL.md` with `name` and `description`; verify both files are generated and the frontmatter parses
+- [x] 6.2 Implement `tfdoc hook claude-post-tool-use` reading `tool_input.file_path` and scanning only `.tf`/`.tfvars`; verify with recorded hook input JSON for both scenarios
+- [x] 6.3 Implement `tfdoc hook claude-stop` emitting `{"decision":"block","reason":...}` for agent-assigned errors, with the stop counter reset on `stop_hook_active: false`; verify the stale-chapter, human-only-error, and fourth-attempt scenarios
+- [x] 6.4 Verify the Codex `PostToolUse` and `Stop` hook input and blocking output formats in https://learn.chatgpt.com/docs/hooks, then implement the Codex adapter for the hook subcommands; verify with recorded Codex hook input
+- [x] 6.5 Generate the `AGENTS.md` tfdoc section and a pre-commit hook running `tfdoc check`; verify the commit-with-stale-documents scenario in a temporary git repository
 - [ ] 6.6 Generate Claude Code permission deny rules and CODEOWNERS entries (design D9); verify in a Claude Code session that editing `.tfdoc/rules/multi_az.rego` and `.tfdoc/sla.yaml` is denied
-- [ ] 6.7 Implement `tfdoc mcp` with go-sdk v1.9.1 exposing scan, check, todo, lock, drift, history, and build; verify the todo-through-MCP scenario with an MCP client test
+- [x] 6.7 Implement `tfdoc mcp` with go-sdk v1.9.1 exposing scan, check, todo, and lock (drift, history, and build are added by tasks 8.1, 9.2, and 10.6 when those commands exist); verify the todo-through-MCP scenario with an MCP client test
 - [ ] 6.8 Run the MVP loop end-to-end on the S3 fixture (task 3.9 mapping) in Claude Code: change the lifecycle rule's noncurrent-version expiration days, confirm scan → stop block → Skill rewrite → check pass → lock; record the transcript outcome in `docs/e2e-mvp.md`
 
 ## 7. Service presets
@@ -70,13 +70,13 @@
 
 ## 8. Drift (`tfdoc drift`)
 
-- [ ] 8.1 Convert `resource_drift` from a refresh-only plan JSON to `docs/status/<env>/drift.md` with fact/chapter links and masking of `before_sensitive`/`after_sensitive` values; verify the changed-attribute, no-drift, sensitive, and mapped-attribute scenarios with fixture plans
+- [ ] 8.1 Convert `resource_drift` from a refresh-only plan JSON to `docs/status/<env>/drift.md` with fact/chapter links and masking of `before_sensitive`/`after_sensitive` values, and expose it as the `drift` MCP tool; verify the changed-attribute, no-drift, sensitive, and mapped-attribute scenarios with fixture plans
 - [ ] 8.2 Emit drift fingerprints (`env|address|attribute`) in JSON for issue deduplication; verify identical input yields identical fingerprints
 
 ## 9. Change history (`tfdoc history`)
 
 - [ ] 9.1 Fetch merged PRs with files, labels, and check results through the GitHub GraphQL API using a token from the environment; verify with recorded API responses and the no-token scenario
-- [ ] 9.2 Map changed files to Terraform files, document chapters, and ADR changes, and write `docs/status/history.md` incrementally; verify the PR-changed-chapter, ADR-accepted, and second-run scenarios
+- [ ] 9.2 Map changed files to Terraform files, document chapters, and ADR changes, and write `docs/status/history.md` incrementally, and expose it as the `history` MCP tool; verify the PR-changed-chapter, ADR-accepted, and second-run scenarios
 
 ## 10. Viewer (`tfdoc build`)
 
@@ -85,7 +85,7 @@
 - [ ] 10.3 Create the viewer project (Vite 8.4.2, @vitejs/plugin-react 6.3.1, React 19.3.1, TypeScript 7.0.2, React Router 8.5.4 with `createHashRouter`, CSS Modules, Vitest 5.1.2 and Testing Library 16.3.3; design D12) and embed its build output via `go:embed`, and extend `make licenses` and CI to check npm dependency licenses against the same allow list; verify `tfdoc build --out site/` produces a site that loads from a static file server and the npm license check fails when the allow list excludes a license in use
 - [ ] 10.4 Generate the data bundle (document AST, facts, source excerpts, history, drift); verify a golden test of the bundle for the fixture
 - [ ] 10.5 Implement the service document screen with the prose-to-code connection, environment switching with difference highlighting, and status indicators; verify with component tests for each doc-viewer scenario
-- [ ] 10.6 Implement the history and drift screens with links to chapters; verify with component tests for the navigation and drift scenarios
+- [ ] 10.6 Implement the history and drift screens with links to chapters, and expose `tfdoc build` as the `build` MCP tool; verify with component tests for the navigation and drift scenarios
 - [ ] 10.7 Implement the Catppuccin Latte and Mocha themes (CSS custom properties generated from `@catppuccin/palette` 1.8.0, `data-theme` switch, `prefers-color-scheme` default, `localStorage` persistence) and Shiki 4.6.1 dual-theme highlighting with the `terraform` grammar; verify the switch-to-Mocha and dark-mode-first-visit scenarios and that code excerpts change theme without re-highlighting
 
 ## 11. `tfdoc init` and CI workflows

@@ -1,0 +1,1 @@
+{"session_id":"abc123","transcript_path":"/home/user/.claude/projects/x/abc123.jsonl","cwd":"{{REPO}}","permission_mode":"default","hook_event_name":"PostToolUse","tool_name":"Write","tool_input":{"file_path":"{{REPO}}/README.md","content":"# readme"},"tool_response":{"filePath":"{{REPO}}/README.md","success":true}}

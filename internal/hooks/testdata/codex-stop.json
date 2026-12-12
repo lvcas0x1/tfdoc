@@ -1,0 +1,1 @@
+{"session_id":"s-1","transcript_path":"/home/user/.codex/sessions/s-1.jsonl","cwd":"{{REPO}}","hook_event_name":"Stop","model":"gpt-x","turn_id":"t-1","stop_hook_active":{{ACTIVE}},"last_assistant_message":"Done.","permission_mode":"default"}
