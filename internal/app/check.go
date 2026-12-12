@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path"
@@ -13,6 +14,7 @@ import (
 	"github.com/lvcas0x1/tfdoc/internal/config"
 	"github.com/lvcas0x1/tfdoc/internal/document"
 	"github.com/lvcas0x1/tfdoc/internal/facts"
+	"github.com/lvcas0x1/tfdoc/internal/policy"
 )
 
 // CheckOptions select what tfdoc check verifies.
@@ -35,6 +37,11 @@ func Check(opts CheckOptions) (*check.Report, error) {
 		rep.Add(check.Finding{Severity: check.Error, Assignee: check.Human, Check: check.CheckConfig, File: ConfigPath, Message: err.Error()})
 	}
 	labels := labelFunc(p.Mapping)
+	ctx := context.Background()
+	rules, err := policy.Load(ctx, p.path(RulesDir))
+	if err != nil {
+		rep.Add(check.Finding{Severity: check.Error, Assignee: check.Human, Check: check.CheckPrinciple, File: RulesDir, Message: err.Error()})
+	}
 	for _, env := range p.Config.Environments {
 		ex, err := p.Extract(env, "")
 		if err != nil {
@@ -69,8 +76,17 @@ func Check(opts CheckOptions) (*check.Report, error) {
 			if err != nil {
 				return nil, err
 			}
+			doc := document.Parse(docRel, src)
+			msgs, err := rules.Evaluate(ctx, policy.NewInput(env.Name, name, svc.Chapters, doc.FrontMatter))
+			if err != nil {
+				rep.Add(check.Finding{Severity: check.Error, Assignee: check.Human, Check: check.CheckPrinciple, Env: env.Name, Service: name, File: docRel, Message: err.Error()})
+			}
+			for _, m := range msgs {
+				rep.Add(check.Finding{Severity: check.Error, Assignee: check.Human, Check: check.CheckPrinciple, Env: env.Name, Service: name, File: docRel, Line: 1,
+					Message: m + " (resolve with an ADR or a Terraform change)"})
+			}
 			rep.Add(check.Document(check.DocInput{
-				Doc:           document.Parse(docRel, src),
+				Doc:           doc,
 				File:          docRel,
 				Env:           env.Name,
 				Service:       name,

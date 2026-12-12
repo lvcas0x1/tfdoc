@@ -248,3 +248,29 @@ func TestCheckConfigErrorIsAFinding(t *testing.T) {
 	write(t, repo, ".tfdoc/config.yaml", "environments: []\n")
 	expect(t, runCheck(t, repo), check.CheckConfig, check.Error, check.Human, "environments")
 }
+
+// Principle rules are evaluated per document and assigned to a human.
+func TestCheckPrincipleRule(t *testing.T) {
+	repo := copyRepo(t)
+	write(t, repo, ".tfdoc/rules/retention.rego", `package tfdoc.rules
+
+deny contains msg if {
+	input.env == "prod"
+	some name, f in input.facts.backup_restore
+	startswith(name, "noncurrent_days")
+	f.known
+	f.value < 365
+	msg := sprintf("%s keeps old versions %d days; production requires 365", [name, f.value])
+}
+`)
+	f := expect(t, runCheck(t, repo), check.CheckPrinciple, check.Error, check.Human, "production requires 365")
+	if f.File != prodDoc || f.Env != "prod" {
+		t.Fatalf("finding = %+v", f)
+	}
+}
+
+func TestCheckRuleCompileError(t *testing.T) {
+	repo := copyRepo(t)
+	write(t, repo, ".tfdoc/rules/bad.rego", "package tfdoc.rules\ndeny contains if {")
+	expect(t, runCheck(t, repo), check.CheckPrinciple, check.Error, check.Human, "compile rules")
+}
