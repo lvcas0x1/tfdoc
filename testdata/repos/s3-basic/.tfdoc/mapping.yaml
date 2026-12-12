@@ -1,5 +1,9 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
-# MVP S3 mapping (task 3.9). Promoted to presets/s3 in task 7.2.
+# Preset: Amazon S3. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+required_facts:
+  - {service: s3, chapter: backup_restore, facts: [versioning_status]}
+  - {service: s3, chapter: security, facts: [block_public_acls]}
+
 resources:
   - provider: hashicorp/aws
     type: aws_s3_bucket

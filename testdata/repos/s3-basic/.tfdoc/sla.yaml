@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: Amazon S3.
 # Source: https://aws.amazon.com/s3/sla/ (Last Updated: November 28, 2023), reviewed 2026-12-13.
 services:
   - service: s3

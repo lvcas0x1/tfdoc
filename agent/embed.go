@@ -10,6 +10,11 @@ import _ "embed"
 //go:embed skills/tfdoc/SKILL.md
 var Skill string
 
+// ImportSkill is the tfdoc-import Skill.
+//
+//go:embed skills/tfdoc-import/SKILL.md
+var ImportSkill string
+
 // AgentsMD is the tfdoc section of AGENTS.md.
 //
 //go:embed agents-md.md
@@ -22,3 +27,6 @@ var Style string
 
 // SkillPaths are where the Skill is installed, relative to the repository.
 var SkillPaths = []string{".claude/skills/tfdoc/SKILL.md", ".agents/skills/tfdoc/SKILL.md"}
+
+// ImportSkillPaths are where the import Skill is installed.
+var ImportSkillPaths = []string{".claude/skills/tfdoc-import/SKILL.md", ".agents/skills/tfdoc-import/SKILL.md"}

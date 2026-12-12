@@ -37,16 +37,16 @@ func TestWriteSkills(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(written) != 2 {
+	if len(written) != 4 {
 		t.Fatalf("written = %v", written)
 	}
-	for _, rel := range agent.SkillPaths {
+	for _, rel := range append(append([]string{}, agent.SkillPaths...), agent.ImportSkillPaths...) {
 		b, err := os.ReadFile(filepath.Join(root, rel))
 		if err != nil {
 			t.Fatal(err)
 		}
 		fm := frontMatter(t, b)
-		if fm["name"] != "tfdoc" {
+		if want := filepath.Base(filepath.Dir(rel)); fm["name"] != want {
 			t.Errorf("%s: name = %v", rel, fm["name"])
 		}
 		if d, _ := fm["description"].(string); len(d) < 50 {
@@ -68,8 +68,8 @@ func TestWriteSkillsKeepsExistingFiles(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(written) != 1 {
-		t.Fatalf("written = %v, want only the Codex skill", written)
+	if len(written) != 3 {
+		t.Fatalf("written = %v, want every skill except the existing one", written)
 	}
 	if b, _ := os.ReadFile(p); !bytes.Equal(b, []byte("custom")) {
 		t.Fatal("existing skill was overwritten")

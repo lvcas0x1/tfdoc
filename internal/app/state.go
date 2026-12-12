@@ -22,7 +22,8 @@ type evaluation struct {
 type docState struct {
 	env, service, file string
 	facts              map[string]map[string]config.Fact
-	doc                *document.Doc // nil when the document is missing
+	required           map[string][]string // service-specific required facts per chapter
+	doc                *document.Doc       // nil when the document is missing
 }
 
 // chapterLines maps chapter IDs present in the document to their heading
@@ -47,9 +48,11 @@ func (d *docState) chapterLines(sections *config.Sections) map[string]int {
 }
 
 // lockInput is the hash input of one chapter: its facts, the declared values
-// linked in it, and its required facts.
+// linked in it, and its required facts (sections.yaml plus the service's
+// required facts from the mapping).
 func (d *docState) lockInput(ch config.Chapter) lock.Input {
-	in := lock.Input{Facts: d.facts[ch.ID], Declared: map[string]any{}, RequiredFacts: ch.RequiredFacts}
+	req := append(append([]string(nil), ch.RequiredFacts...), d.required[ch.ID]...)
+	in := lock.Input{Facts: d.facts[ch.ID], Declared: map[string]any{}, RequiredFacts: req}
 	if d.doc == nil || d.doc.FrontMatter == nil {
 		return in
 	}

@@ -21,6 +21,7 @@ type Env struct {
 type Result struct {
 	Instances []Instance
 	Warnings  []string
+	Files     []string // every .tf file parsed, repository-relative
 }
 
 // Instance is one resource instance after count/for_each expansion.

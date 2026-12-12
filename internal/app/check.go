@@ -14,6 +14,7 @@ import (
 	"github.com/lvcas0x1/tfdoc/internal/config"
 	"github.com/lvcas0x1/tfdoc/internal/document"
 	"github.com/lvcas0x1/tfdoc/internal/facts"
+	"github.com/lvcas0x1/tfdoc/internal/importer"
 	"github.com/lvcas0x1/tfdoc/internal/lock"
 	"github.com/lvcas0x1/tfdoc/internal/policy"
 )
@@ -86,14 +87,14 @@ func evaluate(opts CheckOptions) (*check.Report, *evaluation, error) {
 			if os.IsNotExist(err) {
 				rep.Add(check.Finding{Severity: check.Error, Assignee: check.Agent, Check: check.CheckDocument, Env: env.Name, Service: name,
 					File: docRel, Message: "design document is missing; write it from tfdoc todo"})
-				ev.docs = append(ev.docs, &docState{env: env.Name, service: name, file: docRel, facts: svc.Chapters})
+				ev.docs = append(ev.docs, &docState{env: env.Name, service: name, file: docRel, facts: svc.Chapters, required: serviceRequired(p.Mapping, name)})
 				continue
 			}
 			if err != nil {
 				return nil, nil, err
 			}
 			doc := document.Parse(docRel, src)
-			ds := &docState{env: env.Name, service: name, file: docRel, facts: svc.Chapters, doc: doc}
+			ds := &docState{env: env.Name, service: name, file: docRel, facts: svc.Chapters, required: serviceRequired(p.Mapping, name), doc: doc}
 			ev.docs = append(ev.docs, ds)
 			rep.Add(staleFindings(ds, p.Sections, ev.lock)...)
 			msgs, err := rules.Evaluate(ctx, policy.NewInput(env.Name, name, svc.Chapters, doc.FrontMatter))
@@ -113,13 +114,47 @@ func evaluate(opts CheckOptions) (*check.Report, *evaluation, error) {
 				Sections:      p.Sections,
 				Labels:        labels(name),
 				NotApplicable: notApplicable(p.Mapping, name),
+				Required:      serviceRequired(p.Mapping, name),
 				Allow:         allow,
 			})...)
 		}
 		rep.Add(orphans(opts.RepoRoot, env.Name, ex.Facts.Services)...)
 	}
+	rep.Add(importCheck(opts.RepoRoot, ev)...)
 	rep.Finish()
 	return rep, ev, nil
+}
+
+// importCheck reports unresolved import mismatches (human) and imported
+// chapters already marked accepted (warning) while an import is in progress.
+func importCheck(root string, ev *evaluation) []check.Finding {
+	msgs, _ := importFindings(root)
+	var out []check.Finding
+	for _, m := range msgs {
+		out = append(out, check.Finding{Severity: check.Error, Assignee: check.Human, Check: check.CheckImport, File: importer.ClaimsPath, Message: m})
+	}
+	claims, err := importer.ReadClaims(root)
+	if err != nil {
+		return out
+	}
+	seen := map[string]bool{}
+	for _, c := range claims.Claims {
+		if c.Disposition != importer.DispChapter {
+			continue
+		}
+		key := lock.Key(c.Env, c.Service, c.Chapter)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		for _, d := range ev.docs {
+			if d.env == c.Env && d.service == c.Service && d.doc != nil && d.doc.FrontMatter != nil && d.doc.FrontMatter.Chapters[c.Chapter] == "accepted" {
+				out = append(out, check.Finding{Severity: check.Warning, Assignee: check.Human, Check: check.CheckImport, Env: c.Env, Service: c.Service, Chapter: c.Chapter, File: d.file, Line: 1,
+					Message: "chapter was written from imported content and is accepted; imported chapters start proposed or draft until a human reviews them"})
+			}
+		}
+	}
+	return out
 }
 
 func compileAllow(patterns []string) ([]*regexp.Regexp, error) {
@@ -163,6 +198,16 @@ func notApplicable(m *config.Mapping, service string) map[string]string {
 	for _, na := range m.NotApplicable {
 		if na.Service == service {
 			out[na.Chapter] = na.Reason
+		}
+	}
+	return out
+}
+
+func serviceRequired(m *config.Mapping, service string) map[string][]string {
+	out := map[string][]string{}
+	for _, r := range m.RequiredFacts {
+		if r.Service == service {
+			out[r.Chapter] = append(out[r.Chapter], r.Facts...)
 		}
 	}
 	return out

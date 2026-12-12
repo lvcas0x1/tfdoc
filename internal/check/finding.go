@@ -59,6 +59,7 @@ const (
 	CheckComment       = "contradicting-comment"
 	CheckStale         = "stale"
 	CheckNotApplicable = "not-applicable"
+	CheckImport        = "import"
 )
 
 // Report is the result of tfdoc check.

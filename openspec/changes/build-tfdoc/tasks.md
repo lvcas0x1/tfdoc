@@ -56,8 +56,8 @@
 
 ## 7. Service presets
 
-- [ ] 7.1 Implement the preset format (resource types keyed with their provider, one preset per resource type), copy-on-init behavior, not-applicable chapters, and repository overrides; verify the use-preset, upgrade, override, one-preset-per-type, and not-applicable scenarios
-- [ ] 7.2 Promote the MVP S3 mapping to the S3 preset (mapping, labels, required facts, `select: all` SLA entries per storage class, chapter examples, sample Terraform); verify the examples pass `tfdoc check` and the several-storage-classes scenario
+- [x] 7.1 Implement the preset format (resource types keyed with their provider, one preset per resource type), copy-on-init behavior, not-applicable chapters, and repository overrides; verify the use-preset, upgrade, override, one-preset-per-type, and not-applicable scenarios
+- [x] 7.2 Promote the MVP S3 mapping to the S3 preset (mapping, labels, required facts, `select: all` SLA entries per storage class, chapter examples, sample Terraform); verify the examples pass `tfdoc check` and the several-storage-classes scenario
 - [ ] 7.3 Build presets for Control Tower, Organizations, IAM, and IAM Identity Center (no published SLA; not-applicable chapters where relevant); verify each passes `tfdoc check` on its sample Terraform
 - [ ] 7.4 Build presets for Config, Security Hub, GuardDuty, and User Notifications; verify each passes `tfdoc check` on its sample Terraform
 - [ ] 7.5 Build presets for VPC (subnets, NAT gateways; NAT gateway SLA with `select: all`), Transit Gateway (Multi-AZ vs single), Security Group, and Route 53; verify each passes `tfdoc check` and the VPC-with-NAT-gateway scenario
@@ -90,7 +90,7 @@
 
 ## 11. `tfdoc init` and CI workflows
 
-- [ ] 11.1 Implement `tfdoc init` (config detection, presets, schema, rules, style.md, docs/) without overwriting existing files and with marked sections for shared files; verify the detected-environments and existing-AGENTS.md scenarios
+- [x] 11.1 Implement `tfdoc init` (config detection, presets, schema, rules, style.md, docs/) without overwriting existing files and with marked sections for shared files; verify the detected-environments and existing-AGENTS.md scenarios
 - [ ] 11.2 Generate the PR workflow (OIDC with configure-aws-credentials@v6, `id-token: write`, `contents: read`, scan diff check, check, optional plan, single updated comment); verify with actionlint and a run in a test repository
 - [ ] 11.3 Generate the post-merge workflow (history → status branch, build, GitHub Pages or S3); verify with a merge in a test repository
 - [ ] 11.4 Generate the drift workflow (`plan -refresh-only -lock=false -out`, `show -json`, `tfdoc drift`, status-branch commit, deduplicated issues, plan file deletion); verify with actionlint and two runs in a test repository producing one issue
@@ -99,17 +99,17 @@
 ## 12. Distribution
 
 - [ ] 12.1 Configure GoReleaser v2.20.6 for darwin/linux × amd64/arm64, checksums, embedded viewer, and a Homebrew tap via `homebrew_casks`, shipping `LICENSE` and a generated `THIRD_PARTY_NOTICES` (with source URLs and versions of MPL-2.0 components, including hcl/v2, terraform-json, and the Shiki `terraform`/`hcl` grammars) in every archive; verify `goreleaser release --snapshot --clean` succeeds and the archives contain both files
-- [ ] 12.2 Record the tfdoc version in generated files and warn on newer major versions; verify the older-binary scenario
+- [x] 12.2 Record the tfdoc version in generated files and warn on newer major versions; verify the older-binary scenario
 - [ ] 12.3 Write the README with installation, quick start, and command reference; verify the quick start runs as written on the fixture
 
 ## 13. Import of existing documents
 
-- [ ] 13.1 Implement `tfdoc import collect` for Markdown (statements with stable IDs, file and line) and Terraform comments (attached to the attribute on the same line or the line below via `hclsyntax.LexConfig`); verify the existing-document and comment-above-attribute scenarios
-- [ ] 13.2 Define the claims file and import report formats (design D18) and implement `tfdoc import verify` (classification coverage, match/mismatch/no-fact/unknown, report); verify the unclassified, outdated-value, and value-not-in-Terraform scenarios
-- [ ] 13.3 Add unresolved-mismatch errors to `tfdoc check` and the initial `proposed`/`draft` status rule for imported chapters and ADRs; verify the unresolved-mismatch and imported-rationale scenarios
-- [ ] 13.4 Write the import Skill and render it for Claude Code and Codex, and add `import collect`/`import verify` to `tfdoc mcp`; verify both Skill files are generated and the MCP tools return the CLI's JSON
+- [x] 13.1 Implement `tfdoc import collect` for Markdown (statements with stable IDs, file and line) and Terraform comments (attached to the attribute on the same line or the line below via `hclsyntax.LexConfig`); verify the existing-document and comment-above-attribute scenarios
+- [x] 13.2 Define the claims file and import report formats (design D18) and implement `tfdoc import verify` (classification coverage, match/mismatch/no-fact/unknown, report); verify the unclassified, outdated-value, and value-not-in-Terraform scenarios
+- [x] 13.3 Add unresolved-mismatch errors to `tfdoc check` and the initial `proposed`/`draft` status rule for imported chapters and ADRs; verify the unresolved-mismatch and imported-rationale scenarios
+- [x] 13.4 Write the import Skill and render it for Claude Code and Codex, and add `import collect`/`import verify` to `tfdoc mcp`; verify both Skill files are generated and the MCP tools return the CLI's JSON
 - [ ] 13.5 Run an import end-to-end on a fixture legacy Markdown document with one outdated value and one rationale paragraph; verify facts files are unchanged by the import, the mismatch reaches the report, and the rationale lands in a `draft` chapter
-- [ ] 13.6 Document the import workflow in `docs/import.md`; verify its commands run as written on the fixture
+- [x] 13.6 Document the import workflow in `docs/import.md`; verify its commands run as written on the fixture
 
 ## 14. Integration checks
 

@@ -48,6 +48,12 @@ func Load(env Env) (*Result, error) {
 	bindLocals(s)
 	l.walk(s, "", "", nil)
 	sort.SliceStable(l.res.Instances, func(i, j int) bool { return l.res.Instances[i].Address < l.res.Instances[j].Address })
+	for _, m := range l.modules {
+		for f := range m.comments {
+			l.res.Files = append(l.res.Files, f)
+		}
+	}
+	sort.Strings(l.res.Files)
 	return l.res, nil
 }
 
