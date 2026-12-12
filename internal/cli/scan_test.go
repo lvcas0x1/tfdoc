@@ -290,3 +290,31 @@ func TestCheckCommandJSONAndExitCode(t *testing.T) {
 		t.Fatalf("exit %d, output:\n%s", code, out)
 	}
 }
+
+func TestDriftCommand(t *testing.T) {
+	repo := copyRepo(t)
+	plan, _ := filepath.Abs(filepath.Join("..", "drift", "testdata", "drift-prod.json"))
+	out, errOut, code := run(t, "drift", "--repo", repo, "--env", "prod", "--plan-json", plan, "--format", "json")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, errOut)
+	}
+	var res struct {
+		File   string
+		Report struct {
+			Entries []struct{ Fingerprint string }
+		}
+	}
+	if err := json.Unmarshal([]byte(out), &res); err != nil {
+		t.Fatal(err)
+	}
+	if res.File != "docs/status/prod/drift.md" || len(res.Report.Entries) != 3 || res.Report.Entries[0].Fingerprint == "" {
+		t.Fatalf("result = %+v", res)
+	}
+	md, err := os.ReadFile(filepath.Join(repo, res.File))
+	if err != nil || !strings.Contains(string(md), "# Drift: prod") {
+		t.Fatalf("drift.md: %v\n%s", err, md)
+	}
+	if _, errOut, code := run(t, "drift", "--repo", repo, "--env", "dev", "--plan-json", plan); code == 0 || !strings.Contains(errOut, `"dev" is not in`) {
+		t.Fatalf("unknown env: exit %d %s", code, errOut)
+	}
+}

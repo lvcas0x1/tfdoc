@@ -1,0 +1,57 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.3",
+  "timestamp": "2026-12-13T00:00:00Z",
+  "resource_drift": [
+    {
+      "address": "aws_security_group.web",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "web",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["update"],
+        "before": {"name": "web", "ingress": [{"from_port": 443, "to_port": 443, "cidr_blocks": ["0.0.0.0/0"]}]},
+        "after": {"name": "web", "ingress": [{"from_port": 443, "to_port": 443, "cidr_blocks": ["0.0.0.0/0"]}, {"from_port": 22, "to_port": 22, "cidr_blocks": ["0.0.0.0/0"]}]},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.bucket[\"data\"].aws_s3_bucket_lifecycle_configuration.this",
+      "mode": "managed",
+      "type": "aws_s3_bucket_lifecycle_configuration",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["update"],
+        "before": {"rule": [{"id": "archive", "status": "Enabled", "noncurrent_version_expiration": [{"noncurrent_days": 90}]}]},
+        "after": {"rule": [{"id": "archive", "status": "Enabled", "noncurrent_version_expiration": [{"noncurrent_days": 30}]}]},
+        "before_sensitive": {},
+        "after_sensitive": {}
+      }
+    },
+    {
+      "address": "module.bucket[\"data\"].aws_s3_bucket_replication_configuration.this[0]",
+      "mode": "managed",
+      "type": "aws_s3_bucket_replication_configuration",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": ["update"],
+        "before": {"role": "arn:aws:iam::111122223333:role/old-secret"},
+        "after": {"role": "arn:aws:iam::111122223333:role/new-secret"},
+        "before_sensitive": {"role": true},
+        "after_sensitive": {"role": true}
+      }
+    },
+    {
+      "address": "data.aws_kms_key.s3",
+      "mode": "data",
+      "type": "aws_kms_key",
+      "name": "s3",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {"actions": ["read"], "before": null, "after": {"arn": "x"}}
+    }
+  ]
+}

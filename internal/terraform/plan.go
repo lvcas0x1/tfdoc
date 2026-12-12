@@ -143,3 +143,10 @@ func marked(v any, steps []any) bool {
 	b, ok := v.(bool)
 	return ok && b
 }
+
+// SensitiveAt reports whether a sensitive-values structure from plan JSON
+// (before_sensitive, after_sensitive, sensitive_values) marks the indexed
+// attribute path, or an enclosing block, as sensitive.
+func SensitiveAt(sensitive any, indexedPath string) bool {
+	return marked(sensitive, pathSteps(indexedPath))
+}
