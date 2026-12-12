@@ -19,7 +19,7 @@
       }
     },
     "prod/s3/backup_restore": {
-      "hash": "sha256:0a62fae96f076d67f68764b01b1700842b841e36410772e831a2652267340aca",
+      "hash": "sha256:0dd0832e8572c8292193202e10ed69e7261bf4392571ba824c1d996d107c8c9e",
       "facts": {
         "lifecycle_rule_status__data": "Enabled",
         "lifecycle_rule_status__logs": "Enabled",
@@ -49,7 +49,7 @@
       "facts": {}
     },
     "prod/s3/security": {
-      "hash": "sha256:e7e5a62b79d2c9b1556359db1869fc054bc141b3b057b33e07c8a45a7a7f1d4b",
+      "hash": "sha256:52e65495277ee515b7ee4a580ecbd92472324ebf8e21695b622395789393af0a",
       "facts": {
         "block_public_acls__data": true,
         "block_public_acls__logs": true,
@@ -91,7 +91,7 @@
       }
     },
     "stg/s3/backup_restore": {
-      "hash": "sha256:7ed3c90453f2679d354669f174b5c466a5dd9d4ce4928c9ca274b0c00679ba15",
+      "hash": "sha256:eba790905ee43dddc78b605151371dd89f5851c83ed2626fdd71b113a8c08b29",
       "facts": {
         "lifecycle_rule_status": "Enabled",
         "noncurrent_days": 7,
@@ -117,7 +117,7 @@
       "facts": {}
     },
     "stg/s3/security": {
-      "hash": "sha256:aad0088e706865e4c8847a870f9eb0911772b4e41ef1a74c4ce0c4b9c088d14b",
+      "hash": "sha256:f66f595643446c04e34bfa4251c4f74c7837b39aea3097ea1ea78afcff4561f4",
       "facts": {
         "block_public_acls": true,
         "block_public_policy": true,

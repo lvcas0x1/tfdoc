@@ -180,6 +180,9 @@ func refine(k Kind, s *jsonschema.Schema) error {
 			{path: p("derived", "[]", "of"), pattern: factIDPattern},
 			{path: p("not_applicable", "[]", "service"), pattern: idPattern},
 			{path: p("not_applicable", "[]", "chapter"), pattern: idPattern},
+			{path: p("required_facts", "[]", "service"), pattern: idPattern},
+			{path: p("required_facts", "[]", "chapter"), pattern: idPattern},
+			{path: p("required_facts", "[]", "facts", "[]"), pattern: idPattern},
 		}
 	case KindSLA:
 		rs = []refinement{

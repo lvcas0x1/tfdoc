@@ -56,8 +56,8 @@
 
 ## 7. Service presets
 
-- [ ] 7.1 Implement the preset format (resource types keyed with their provider, one preset per resource type), copy-on-init behavior, not-applicable chapters, and repository overrides; verify the use-preset, upgrade, override, one-preset-per-type, and not-applicable scenarios
-- [ ] 7.2 Promote the MVP S3 mapping to the S3 preset (mapping, labels, required facts, `select: all` SLA entries per storage class, chapter examples, sample Terraform); verify the examples pass `tfdoc check` and the several-storage-classes scenario
+- [x] 7.1 Implement the preset format (resource types keyed with their provider, one preset per resource type), copy-on-init behavior, not-applicable chapters, and repository overrides; verify the use-preset, upgrade, override, one-preset-per-type, and not-applicable scenarios
+- [x] 7.2 Promote the MVP S3 mapping to the S3 preset (mapping, labels, required facts, `select: all` SLA entries per storage class, chapter examples, sample Terraform); verify the examples pass `tfdoc check` and the several-storage-classes scenario
 - [ ] 7.3 Build presets for Control Tower, Organizations, IAM, and IAM Identity Center (no published SLA; not-applicable chapters where relevant); verify each passes `tfdoc check` on its sample Terraform
 - [ ] 7.4 Build presets for Config, Security Hub, GuardDuty, and User Notifications; verify each passes `tfdoc check` on its sample Terraform
 - [ ] 7.5 Build presets for VPC (subnets, NAT gateways; NAT gateway SLA with `select: all`), Transit Gateway (Multi-AZ vs single), Security Group, and Route 53; verify each passes `tfdoc check` and the VPC-with-NAT-gateway scenario
@@ -90,7 +90,7 @@
 
 ## 11. `tfdoc init` and CI workflows
 
-- [ ] 11.1 Implement `tfdoc init` (config detection, presets, schema, rules, style.md, docs/) without overwriting existing files and with marked sections for shared files; verify the detected-environments and existing-AGENTS.md scenarios
+- [x] 11.1 Implement `tfdoc init` (config detection, presets, schema, rules, style.md, docs/) without overwriting existing files and with marked sections for shared files; verify the detected-environments and existing-AGENTS.md scenarios
 - [ ] 11.2 Generate the PR workflow (OIDC with configure-aws-credentials@v6, `id-token: write`, `contents: read`, scan diff check, check, optional plan, single updated comment); verify with actionlint and a run in a test repository
 - [ ] 11.3 Generate the post-merge workflow (history → status branch, build, GitHub Pages or S3); verify with a merge in a test repository
 - [ ] 11.4 Generate the drift workflow (`plan -refresh-only -lock=false -out`, `show -json`, `tfdoc drift`, status-branch commit, deduplicated issues, plan file deletion); verify with actionlint and two runs in a test repository producing one issue

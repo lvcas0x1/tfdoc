@@ -74,8 +74,8 @@ func TestParseLinksWithChapters(t *testing.T) {
 		}
 		if l.Title == "decl:rpo_minutes" {
 			decl++
-			if l.Line != 54 {
-				t.Errorf("decl link line = %d, want 54", l.Line)
+			if l.Line != 55 {
+				t.Errorf("decl link line = %d, want 55", l.Line)
 			}
 		}
 	}

@@ -21,8 +21,9 @@ type DocInput struct {
 	Facts         map[string]map[string]config.Fact // from the facts file
 	Sections      *config.Sections
 	Labels        LabelFunc
-	NotApplicable map[string]string // chapter ID -> reason
-	Allow         []*regexp.Regexp  // bare-value exemptions
+	NotApplicable map[string]string   // chapter ID -> reason
+	Required      map[string][]string // chapter ID -> service-specific required facts
+	Allow         []*regexp.Regexp    // bare-value exemptions
 }
 
 type docChecker struct {
@@ -205,7 +206,8 @@ func (c *docChecker) required() {
 			continue
 		}
 		var missing []string
-		for _, req := range ch.RequiredFacts {
+		reqs := append(append([]string(nil), ch.RequiredFacts...), c.in.Required[ch.ID]...)
+		for _, req := range reqs {
 			for name := range c.in.Facts[ch.ID] {
 				if baseName(name) == req && !linked[ch.ID+"."+name] {
 					missing = append(missing, ch.ID+"."+name)

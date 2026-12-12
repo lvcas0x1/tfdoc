@@ -156,6 +156,39 @@
         "additionalProperties": false
       },
       "description": "chapters that do not apply to a service"
+    },
+    "required_facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "service ID",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "chapter": {
+            "type": "string",
+            "description": "chapter ID",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "description": "fact names; a name also matches \u003cname\u003e__\u003csuffix\u003e"
+          }
+        },
+        "required": [
+          "service",
+          "chapter",
+          "facts"
+        ],
+        "additionalProperties": false
+      },
+      "description": "facts a service's chapter must link, in addition to sections.yaml"
     }
   },
   "$id": "https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json",

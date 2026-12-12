@@ -330,3 +330,10 @@ func TestDocumentFormatExamples(t *testing.T) {
 		}
 	}
 }
+
+// Preset contents: a service-specific required fact is enforced.
+func TestCheckServiceRequiredFact(t *testing.T) {
+	repo := copyRepo(t)
+	edit(t, repo, ".tfdoc/mapping.yaml", "required_facts:\n", "required_facts:\n  - {service: s3, chapter: security, facts: [block_public_policy]}\n")
+	expect(t, runCheck(t, repo), check.CheckRequired, check.Error, check.Agent, `"security.block_public_policy__data"`)
+}

@@ -45,7 +45,7 @@ Sources: https://developer.hashicorp.com/terraform/internals/json-format , https
 ### D4. Repository data formats
 - `.tfdoc/config.yaml`: environments (`name`, `root`, `tfvars[]`, optional `plan_json`), services in scope, bare-value allow patterns, publish target.
 - `.tfdoc/schema/sections.yaml`: ordered chapters (`id`, `title`, `derivable: true|false`, `required_facts[]`).
-- `.tfdoc/mapping.yaml`: per resource type and attribute → `service`, `chapter`, `fact`, optional `labels` (value → display text) and `unit`; `ignore[]`; `derived[]` facts (`distinct_count`, `count`, `all`, `any` over another fact across the service's resources).
+- `.tfdoc/mapping.yaml`: per resource type and attribute → `service`, `chapter`, `fact`, optional `labels` (value → display text) and `unit`; `ignore[]`; `derived[]` facts (`distinct_count`, `count`, `all`, `any` over another fact across the service's resources); `not_applicable[]` chapters per service; `required_facts[]` per service and chapter (added during implementation so presets can define service-specific required facts, which sections.yaml cannot).
 - `.tfdoc/sla.yaml`: per service, `select: first|all`, and an ordered list of commitments (`name`, `uptime_percent`, `when[]` conditions as `{fact, op, value}`, `publisher`, `source_url`, `checked_last_updated`), or `published: false` with the AWS SLA index URL (see D16).
 - `docs/services/<env>/<service>.facts.yaml`: grouped by chapter; each fact has `value` or `status: unknown`, `sensitive`, `origin: static|plan`, `address`, `source: <path>#L<n>`. Keys sorted, stable YAML output.
 - Document front matter (YAML): `tfdoc_version`, `env`, `service`, `chapters: {<id>: accepted|proposed|draft}`, `declared: {<key>: <value>}`.

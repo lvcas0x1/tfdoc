@@ -45,6 +45,14 @@ type Mapping struct {
 	Resources     []ResourceMapping `json:"resources" jsonschema:"classification of resource attributes"`
 	Derived       []DerivedFact     `json:"derived,omitempty" jsonschema:"facts computed from other facts of the same service"`
 	NotApplicable []NotApplicable   `json:"not_applicable,omitempty" jsonschema:"chapters that do not apply to a service"`
+	RequiredFacts []ServiceRequired `json:"required_facts,omitempty" jsonschema:"facts a service's chapter must link, in addition to sections.yaml"`
+}
+
+// ServiceRequired lists facts that one service's chapter must link.
+type ServiceRequired struct {
+	Service string   `json:"service" jsonschema:"service ID"`
+	Chapter string   `json:"chapter" jsonschema:"chapter ID"`
+	Facts   []string `json:"facts" jsonschema:"fact names; a name also matches <name>__<suffix>"`
 }
 
 // ResourceMapping classifies the attributes of one resource type.

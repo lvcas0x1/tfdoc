@@ -26,7 +26,7 @@ func newRootCmd(stdout, stderr io.Writer) *cobra.Command {
 			fmt.Fprintln(cmd.ErrOrStderr(), "warning:", w)
 		}
 	}
-	root.AddCommand(newVersionCmd(), newScanCmd(), newCheckCmd(), newLockCmd(), newTodoCmd(), newHookCmd(), newMCPCmd(), newDriftCmd(), newHistoryCmd(), newImportCmd())
+	root.AddCommand(newVersionCmd(), newScanCmd(), newCheckCmd(), newLockCmd(), newTodoCmd(), newHookCmd(), newMCPCmd(), newDriftCmd(), newHistoryCmd(), newImportCmd(), newInitCmd())
 	return root
 }
 

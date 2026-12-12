@@ -87,14 +87,14 @@ func evaluate(opts CheckOptions) (*check.Report, *evaluation, error) {
 			if os.IsNotExist(err) {
 				rep.Add(check.Finding{Severity: check.Error, Assignee: check.Agent, Check: check.CheckDocument, Env: env.Name, Service: name,
 					File: docRel, Message: "design document is missing; write it from tfdoc todo"})
-				ev.docs = append(ev.docs, &docState{env: env.Name, service: name, file: docRel, facts: svc.Chapters})
+				ev.docs = append(ev.docs, &docState{env: env.Name, service: name, file: docRel, facts: svc.Chapters, required: serviceRequired(p.Mapping, name)})
 				continue
 			}
 			if err != nil {
 				return nil, nil, err
 			}
 			doc := document.Parse(docRel, src)
-			ds := &docState{env: env.Name, service: name, file: docRel, facts: svc.Chapters, doc: doc}
+			ds := &docState{env: env.Name, service: name, file: docRel, facts: svc.Chapters, required: serviceRequired(p.Mapping, name), doc: doc}
 			ev.docs = append(ev.docs, ds)
 			rep.Add(staleFindings(ds, p.Sections, ev.lock)...)
 			msgs, err := rules.Evaluate(ctx, policy.NewInput(env.Name, name, svc.Chapters, doc.FrontMatter))
@@ -114,6 +114,7 @@ func evaluate(opts CheckOptions) (*check.Report, *evaluation, error) {
 				Sections:      p.Sections,
 				Labels:        labels(name),
 				NotApplicable: notApplicable(p.Mapping, name),
+				Required:      serviceRequired(p.Mapping, name),
 				Allow:         allow,
 			})...)
 		}
@@ -197,6 +198,16 @@ func notApplicable(m *config.Mapping, service string) map[string]string {
 	for _, na := range m.NotApplicable {
 		if na.Service == service {
 			out[na.Chapter] = na.Reason
+		}
+	}
+	return out
+}
+
+func serviceRequired(m *config.Mapping, service string) map[string][]string {
+	out := map[string][]string{}
+	for _, r := range m.RequiredFacts {
+		if r.Service == service {
+			out[r.Chapter] = append(out[r.Chapter], r.Facts...)
 		}
 	}
 	return out

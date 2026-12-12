@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Amazon S3. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+required_facts:
+  - {service: s3, chapter: backup_restore, facts: [versioning_status]}
+  - {service: s3, chapter: security, facts: [block_public_acls]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_s3_bucket
+    service: s3
+    attributes:
+      - {path: bucket, chapter: overview, fact: bucket_name}
+
+  - provider: hashicorp/aws
+    type: aws_s3_bucket_versioning
+    service: s3
+    attributes:
+      - path: versioning_configuration.status
+        chapter: backup_restore
+        fact: versioning_status
+        labels: {Enabled: 有効, Suspended: 停止}
+    ignore: [bucket]
+
+  - provider: hashicorp/aws
+    type: aws_s3_bucket_server_side_encryption_configuration
+    service: s3
+    attributes:
+      - {path: rule.apply_server_side_encryption_by_default.sse_algorithm, chapter: security, fact: sse_algorithm}
+      - {path: rule.apply_server_side_encryption_by_default.kms_master_key_id, chapter: security, fact: kms_key}
+      - path: rule.bucket_key_enabled
+        chapter: security
+        fact: bucket_key_enabled
+        labels: {"true": 有効, "false": 無効}
+    ignore: [bucket]
+
+  - provider: hashicorp/aws
+    type: aws_s3_bucket_lifecycle_configuration
+    service: s3
+    attributes:
+      - path: rule.status
+        chapter: backup_restore
+        fact: lifecycle_rule_status
+        labels: {Enabled: 有効, Disabled: 無効}
+      - {path: rule.noncurrent_version_expiration.noncurrent_days, chapter: backup_restore, fact: noncurrent_days, unit: 日}
+      - {path: rule.transition.days, chapter: availability, fact: transition_days, unit: 日}
+      - {path: rule.transition.storage_class, chapter: availability, fact: transition_storage_class}
+    ignore: [bucket, rule.id, rule.filter]
+
+  - provider: hashicorp/aws
+    type: aws_s3_bucket_public_access_block
+    service: s3
+    attributes:
+      - {path: block_public_acls, chapter: security, fact: block_public_acls, labels: {"true": 有効, "false": 無効}}
+      - {path: block_public_policy, chapter: security, fact: block_public_policy, labels: {"true": 有効, "false": 無効}}
+      - {path: ignore_public_acls, chapter: security, fact: ignore_public_acls, labels: {"true": 有効, "false": 無効}}
+      - {path: restrict_public_buckets, chapter: security, fact: restrict_public_buckets, labels: {"true": 有効, "false": 無効}}
+    ignore: [bucket]
+
+  - provider: hashicorp/aws
+    type: aws_s3_bucket_replication_configuration
+    service: s3
+    attributes:
+      - {path: role, chapter: security, fact: replication_role}
+      - path: rule.status
+        chapter: availability
+        fact: replication_status
+        labels: {Enabled: 有効, Disabled: 無効}
+      - path: rule.delete_marker_replication.status
+        chapter: availability
+        fact: delete_marker_replication
+        labels: {Enabled: 有効, Disabled: 無効}
+      - {path: rule.destination.bucket, chapter: availability, fact: replica_bucket}
+      - {path: rule.destination.storage_class, chapter: availability, fact: replica_storage_class}
+    ignore: [bucket, rule.id, rule.filter]
