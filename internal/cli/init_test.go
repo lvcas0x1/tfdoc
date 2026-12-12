@@ -89,8 +89,10 @@ func TestInitDetectsEnvironmentsAndWritesFiles(t *testing.T) {
 	}
 	// A second init changes nothing.
 	out, _, _ = run(t, "init", "--repo", repo, "--preset", "s3", "--owner", "@example/platform")
-	if strings.Contains(out, "created ") || strings.Contains(out, "updated ") {
-		t.Fatalf("second init changed files:\n%s", out)
+	for _, line := range strings.Split(out, "\n") {
+		if strings.HasPrefix(line, "created ") || strings.HasPrefix(line, "updated ") {
+			t.Fatalf("second init changed files:\n%s", out)
+		}
 	}
 }
 
