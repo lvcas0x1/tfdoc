@@ -5,14 +5,14 @@
 - [x] 1.1 Create the Go module `github.com/lvcas0x1/tfdoc` (Go 1.27) with the repository layout in design D19 (including `.gitignore` for `internal/site/dist/`) with cobra v1.10.2, a `tfdoc version` command, and `make test`/`make lint`, and add the MIT `LICENSE`; verify `go build ./...` and `tfdoc version` succeed and the top-level directories match D19
 - [x] 1.2 Add test fixtures: a sample Terraform repository with S3 resources (the MVP service: versioning, encryption, lifecycle, replication, public access block), `envs/prod.tfvars` and `envs/stg.tfvars`, a local module, a data-source reference, and `count`/`for_each`; verify `terraform validate` passes on the fixture with Terraform v1.17.3
 - [x] 1.3 Push a test Markdown file to a GitHub repository with a relative link `../x.tf#L14 "tf:a.b"` and record whether github.com highlights the line and keeps the title; verify the result is written to design.md Risks with the observed behavior
-- [ ] 1.4 Add a CI workflow for the tfdoc repository that runs build, tests, and lint on pull requests; verify it passes on an empty PR
+- [x] 1.4 Add a CI workflow for the tfdoc repository that runs build, tests, and lint on pull requests; verify it passes on an empty PR
 - [ ] 1.5 Add a Go dependency license check (`make licenses`, google/go-licenses v2.0.1) to CI that allows only MIT, Apache-2.0, BSD, ISC, and MPL-2.0 (unmodified); verify it passes on the module and fails when the allow list excludes a license in use (npm dependencies are checked from task 10.3, when the viewer adds them)
 
 ## 2. Configuration and schemas
 
 - [x] 2.1 Define Go structs for `config.yaml`, `sections.yaml`, `mapping.yaml`, `sla.yaml`, facts files, and document front matter (design D4), infer schemas with google/jsonschema-go v0.4.4, validate decoded YAML against them, and write the schemas to `schemas/` for editors; verify invalid fixtures fail with path-specific errors and the published schemas match the structs
-- [ ] 2.2 Write the default `sections.yaml` with the nine chapters, Japanese titles, `derivable` flags (service selection and migration = false), and required facts (the SLA chapter requires the SLA commitment facts); verify it validates against its schema
-- [ ] 2.3 Document the configuration file formats in `docs/configuration.md`; verify each example in it validates with the schemas
+- [x] 2.2 Write the default `sections.yaml` with the nine chapters, Japanese titles, `derivable` flags (service selection and migration = false), and required facts (the SLA chapter requires the SLA commitment facts); verify it validates against its schema
+- [x] 2.3 Document the configuration file formats in `docs/configuration.md`; verify each example in it validates with the schemas
 
 ## 3. Fact extraction (`tfdoc scan`)
 
