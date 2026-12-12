@@ -39,9 +39,9 @@
 
 ## 5. Staleness (`tfdoc lock`, `tfdoc todo`)
 
-- [ ] 5.1 Implement the canonical chapter hash and lock file with facts snapshots (design D7); verify the line-move-only scenario leaves the hash unchanged
-- [ ] 5.2 Implement `tfdoc lock` that locks only chapters without errors; verify the lock-with-failing-chapter scenario
-- [ ] 5.3 Implement the staleness error in check and `tfdoc todo` (stale, missing, agent-assigned errors, old/new values, grouping of identical changes across environments, JSON output); verify the retention-changed, nothing-to-do, and new-service scenarios
+- [x] 5.1 Implement the canonical chapter hash and lock file with facts snapshots (design D7); verify the line-move-only scenario leaves the hash unchanged
+- [x] 5.2 Implement `tfdoc lock` that locks only chapters without errors; verify the lock-with-failing-chapter scenario
+- [x] 5.3 Implement the staleness error in check and `tfdoc todo` (stale, missing, agent-assigned errors, old/new values, grouping of identical changes across environments, JSON output); verify the retention-changed, nothing-to-do, and new-service scenarios
 
 ## 6. Agent integration
 

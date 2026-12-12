@@ -14,6 +14,7 @@ import (
 	"github.com/lvcas0x1/tfdoc/internal/config"
 	"github.com/lvcas0x1/tfdoc/internal/document"
 	"github.com/lvcas0x1/tfdoc/internal/facts"
+	"github.com/lvcas0x1/tfdoc/internal/lock"
 	"github.com/lvcas0x1/tfdoc/internal/policy"
 )
 
@@ -25,12 +26,25 @@ type CheckOptions struct {
 // Check runs every guardrail and returns the findings. Configuration that
 // cannot be loaded is reported as a finding, not an error.
 func Check(opts CheckOptions) (*check.Report, error) {
+	rep, _, err := evaluate(opts)
+	return rep, err
+}
+
+// evaluate runs every check and also returns the state that lock and todo
+// build on.
+func evaluate(opts CheckOptions) (*check.Report, *evaluation, error) {
 	rep := &check.Report{}
+	ev := &evaluation{}
 	p, err := LoadProject(opts.RepoRoot, true)
 	if err != nil {
 		rep.Add(check.Finding{Severity: check.Error, Assignee: check.Human, Check: check.CheckConfig, Message: err.Error()})
 		rep.Finish()
-		return rep, nil
+		return rep, ev, nil
+	}
+	ev.project = p
+	if ev.lock, err = lock.Read(p.path(LockPath)); err != nil {
+		rep.Add(check.Finding{Severity: check.Error, Assignee: check.Human, Check: check.CheckConfig, File: LockPath, Message: err.Error()})
+		ev.lock, _ = lock.Read("")
 	}
 	allow, err := compileAllow(p.Config.BareValueAllow)
 	if err != nil {
@@ -61,7 +75,7 @@ func Check(opts CheckOptions) (*check.Report, error) {
 		for _, name := range names {
 			svc := ex.Facts.Services[name]
 			if ok, err := facts.IsCurrent(opts.RepoRoot, svc); err != nil {
-				return nil, err
+				return nil, nil, err
 			} else if !ok {
 				rep.Add(check.Finding{Severity: check.Error, Assignee: check.Agent, Check: check.CheckFactsFile, Env: env.Name, Service: name,
 					File: facts.FilePath(env.Name, name), Message: "facts file is out of date; run tfdoc scan"})
@@ -72,12 +86,16 @@ func Check(opts CheckOptions) (*check.Report, error) {
 			if os.IsNotExist(err) {
 				rep.Add(check.Finding{Severity: check.Error, Assignee: check.Agent, Check: check.CheckDocument, Env: env.Name, Service: name,
 					File: docRel, Message: "design document is missing; write it from tfdoc todo"})
+				ev.docs = append(ev.docs, &docState{env: env.Name, service: name, file: docRel, facts: svc.Chapters})
 				continue
 			}
 			if err != nil {
-				return nil, err
+				return nil, nil, err
 			}
 			doc := document.Parse(docRel, src)
+			ds := &docState{env: env.Name, service: name, file: docRel, facts: svc.Chapters, doc: doc}
+			ev.docs = append(ev.docs, ds)
+			rep.Add(staleFindings(ds, p.Sections, ev.lock)...)
 			msgs, err := rules.Evaluate(ctx, policy.NewInput(env.Name, name, svc.Chapters, doc.FrontMatter))
 			if err != nil {
 				rep.Add(check.Finding{Severity: check.Error, Assignee: check.Human, Check: check.CheckPrinciple, Env: env.Name, Service: name, File: docRel, Message: err.Error()})
@@ -101,7 +119,7 @@ func Check(opts CheckOptions) (*check.Report, error) {
 		rep.Add(orphans(opts.RepoRoot, env.Name, ex.Facts.Services)...)
 	}
 	rep.Finish()
-	return rep, nil
+	return rep, ev, nil
 }
 
 func compileAllow(patterns []string) ([]*regexp.Regexp, error) {
