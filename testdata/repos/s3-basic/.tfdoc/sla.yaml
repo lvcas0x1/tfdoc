@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Source: https://aws.amazon.com/s3/sla/ (Last Updated: November 28, 2023), reviewed 2026-12-13.
+services:
+  - service: s3
+    select: all
+    commitments:
+      # "S3 Standard, S3 Express One Zone, S3 Glacier Flexible Retrieval,
+      # S3 Glacier Deep Archive, and all other requests not specified below"
+      - name: Standard classes
+        uptime_percent: 99.9
+        publisher: AWS
+        source_url: https://aws.amazon.com/s3/sla/
+        checked_last_updated: "2023-11-28"
+      # "S3 Intelligent-Tiering, S3 Standard-Infrequent Access,
+      # S3 One Zone-Infrequent Access, and S3 Glacier Instant Retrieval"
+      - name: Infrequent access classes
+        uptime_percent: 99.0
+        when:
+          - fact: availability.transition_storage_class
+            op: in
+            value: [STANDARD_IA, ONEZONE_IA, INTELLIGENT_TIERING, GLACIER_IR]
+        publisher: AWS
+        source_url: https://aws.amazon.com/s3/sla/
+        checked_last_updated: "2023-11-28"

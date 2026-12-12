@@ -17,8 +17,14 @@ func newRootCmd(stdout, stderr io.Writer) *cobra.Command {
 	}
 	root.SetOut(stdout)
 	root.SetErr(stderr)
-	root.AddCommand(newVersionCmd())
+	root.PersistentFlags().String("repo", ".", "root directory of the Terraform repository")
+	root.AddCommand(newVersionCmd(), newScanCmd())
 	return root
+}
+
+func repoRoot(cmd *cobra.Command) string {
+	r, _ := cmd.Flags().GetString("repo")
+	return r
 }
 
 // Execute runs tfdoc with args and returns the process exit code.
