@@ -1,0 +1,13 @@
+services:
+  - service: aurora
+    commitments:
+      - name: Multi-AZ
+        uptime_percent: 99.99
+        when:
+          - {fact: availability.az_count, op: gte, value: 2}
+        publisher: AWS
+        source_url: https://aws.amazon.com/rds/aurora/sla/
+        checked_last_updated: "2025-03-12"
+  - service: organizations
+    published: false
+    source_url: https://aws.amazon.com/legal/service-level-agreements/

@@ -1,0 +1,39 @@
+# Chapters of every design document, in order (design D4).
+# Human-owned: agents are not allowed to edit this file.
+#
+# derivable: false marks chapters whose content cannot come from Terraform or
+# the SLA catalog. They start as draft and only a human can accept them.
+#
+# required_facts: fact names the chapter must link when the facts exist.
+# A name also matches instance-specific facts named <name>__<suffix>, which
+# scan creates for repeated resources and multiple SLA commitments.
+# Service-specific required facts are defined by presets.
+chapters:
+  - id: overview
+    title: 概要
+    derivable: true
+  - id: service_selection
+    title: サービス選定
+    derivable: false
+  - id: sla
+    title: SLA
+    derivable: true
+    required_facts: [published, commitment, uptime_percent]
+  - id: availability
+    title: 可用性
+    derivable: true
+  - id: performance
+    title: 性能
+    derivable: true
+  - id: scalability
+    title: 拡張性
+    derivable: true
+  - id: backup_restore
+    title: バックアップ・リストア
+    derivable: true
+  - id: migration
+    title: 移行性
+    derivable: false
+  - id: security
+    title: セキュリティ
+    derivable: true

@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "properties": {
+    "tfdoc_version": {
+      "type": "string",
+      "description": "tfdoc version that last wrote this document"
+    },
+    "env": {
+      "type": "string",
+      "description": "environment name",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "service": {
+      "type": "string",
+      "description": "service ID",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "chapters": {
+      "type": "object",
+      "description": "status per chapter ID: accepted, proposed, or draft",
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "accepted",
+          "proposed",
+          "draft"
+        ]
+      }
+    },
+    "declared": {
+      "type": "object",
+      "description": "human-declared design targets such as rpo_minutes",
+      "additionalProperties": true
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/front-matter.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tfdoc design document front matter",
+  "required": [
+    "env",
+    "service",
+    "chapters"
+  ],
+  "additionalProperties": false
+}

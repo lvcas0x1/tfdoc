@@ -2,21 +2,21 @@
 
 ## 1. Project setup and early verification
 
-- [ ] 1.1 Create the Go module `github.com/lvcas0x1/tfdoc` (Go 1.27) with the repository layout in design D19 (including `.gitignore` for `internal/site/dist/`) with cobra v1.10.2, a `tfdoc version` command, and `make test`/`make lint`, and add the MIT `LICENSE`; verify `go build ./...` and `tfdoc version` succeed and the top-level directories match D19
-- [ ] 1.2 Add test fixtures: a sample Terraform repository with S3 resources (the MVP service: versioning, encryption, lifecycle, replication, public access block), `envs/prod.tfvars` and `envs/stg.tfvars`, a local module, a data-source reference, and `count`/`for_each`; verify `terraform validate` passes on the fixture with Terraform v1.17.3
-- [ ] 1.3 Push a test Markdown file to a GitHub repository with a relative link `../x.tf#L14 "tf:a.b"` and record whether github.com highlights the line and keeps the title; verify the result is written to design.md Risks with the observed behavior
-- [ ] 1.4 Add a CI workflow for the tfdoc repository that runs build, tests, and lint on pull requests; verify it passes on an empty PR
-- [ ] 1.5 Add a dependency license check to CI that allows only MIT, Apache-2.0, BSD, ISC, and MPL-2.0 (unmodified) for Go and npm dependencies; verify it fails on a fixture dependency with a disallowed license
+- [x] 1.1 Create the Go module `github.com/lvcas0x1/tfdoc` (Go 1.27) with the repository layout in design D19 (including `.gitignore` for `internal/site/dist/`) with cobra v1.10.2, a `tfdoc version` command, and `make test`/`make lint`, and add the MIT `LICENSE`; verify `go build ./...` and `tfdoc version` succeed and the top-level directories match D19
+- [x] 1.2 Add test fixtures: a sample Terraform repository with S3 resources (the MVP service: versioning, encryption, lifecycle, replication, public access block), `envs/prod.tfvars` and `envs/stg.tfvars`, a local module, a data-source reference, and `count`/`for_each`; verify `terraform validate` passes on the fixture with Terraform v1.17.3
+- [x] 1.3 Push a test Markdown file to a GitHub repository with a relative link `../x.tf#L14 "tf:a.b"` and record whether github.com highlights the line and keeps the title; verify the result is written to design.md Risks with the observed behavior
+- [x] 1.4 Add a CI workflow for the tfdoc repository that runs build, tests, and lint on pull requests; verify it passes on an empty PR
+- [x] 1.5 Add a Go dependency license check (`make licenses`, google/go-licenses v2.0.1) to CI that allows only MIT, Apache-2.0, BSD, ISC, and MPL-2.0 (unmodified); verify it passes on the module and fails when the allow list excludes a license in use (npm dependencies are checked from task 10.3, when the viewer adds them)
 
 ## 2. Configuration and schemas
 
-- [ ] 2.1 Define Go structs for `config.yaml`, `sections.yaml`, `mapping.yaml`, `sla.yaml`, facts files, and document front matter (design D4), infer schemas with google/jsonschema-go v0.4.4, validate decoded YAML against them, and write the schemas to `schemas/` for editors; verify invalid fixtures fail with path-specific errors and the published schemas match the structs
-- [ ] 2.2 Write the default `sections.yaml` with the nine chapters, Japanese titles, `derivable` flags (service selection and migration = false), and required facts (the SLA chapter requires the SLA commitment facts); verify it validates against its schema
-- [ ] 2.3 Document the configuration file formats in `docs/configuration.md`; verify each example in it validates with the schemas
+- [x] 2.1 Define Go structs for `config.yaml`, `sections.yaml`, `mapping.yaml`, `sla.yaml`, facts files, and document front matter (design D4), infer schemas with google/jsonschema-go v0.4.4, validate decoded YAML against them, and write the schemas to `schemas/` for editors; verify invalid fixtures fail with path-specific errors and the published schemas match the structs
+- [x] 2.2 Write the default `sections.yaml` with the nine chapters, Japanese titles, `derivable` flags (service selection and migration = false), and required facts (the SLA chapter requires the SLA commitment facts); verify it validates against its schema
+- [x] 2.3 Document the configuration file formats in `docs/configuration.md`; verify each example in it validates with the schemas
 
 ## 3. Fact extraction (`tfdoc scan`)
 
-- [ ] 3.1 Parse `.tf`/`.tfvars` with hcl/v2 and build a per-environment evaluation context (variable defaults, tfvars, locals, local and downloaded modules); verify unit tests resolve the fixture's tfvars-driven `backup_retention_period` to `14` for prod
+- [ ] 3.1 Parse `.tf`/`.tfvars` with hcl/v2 and build a per-environment evaluation context (variable defaults, tfvars, locals, local and downloaded modules); verify unit tests resolve the S3 fixture's tfvars-driven `noncurrent_days` to `90` for prod and `7` for stg
 - [ ] 3.2 Record effective source locations (tfvars/default/local/resource line) and mark unresolvable references and unsupported functions as `unknown`; verify tests for the data-source case and the tfvars line case from the fact-extraction spec
 - [ ] 3.3 Apply `mapping.yaml` (service, chapter, fact, labels, ignore), generate unique fact IDs for repeated resources and instances, and report unmapped attributes; verify the two-cluster and unmapped-attribute scenarios
 - [ ] 3.4 Write deterministic `docs/services/<env>/<service>.facts.yaml`; verify golden-file tests and that two consecutive scans produce no diff
@@ -80,11 +80,13 @@
 
 ## 10. Viewer (`tfdoc build`)
 
-- [ ] 10.1 Create the viewer project (Vite 8.4.2, @vitejs/plugin-react 6.3.1, React 19.3.1, TypeScript 7.0.2, React Router 8.5.4 with `createHashRouter`, CSS Modules, Vitest 5.1.2 and Testing Library 16.3.3; design D12) and embed its build output via `go:embed`; verify `tfdoc build --out site/` produces a site that loads from a static file server
-- [ ] 10.2 Generate the data bundle (document AST, facts, source excerpts, history, drift); verify a golden test of the bundle for the fixture
-- [ ] 10.3 Implement the service document screen with the prose-to-code connection, environment switching with difference highlighting, and status indicators; verify with component tests for each doc-viewer scenario
-- [ ] 10.4 Implement the history and drift screens with links to chapters; verify with component tests for the navigation and drift scenarios
-- [ ] 10.5 Implement the Catppuccin Latte and Mocha themes (CSS custom properties generated from `@catppuccin/palette` 1.8.0, `data-theme` switch, `prefers-color-scheme` default, `localStorage` persistence) and Shiki 4.6.1 dual-theme highlighting with the `terraform` grammar; verify the switch-to-Mocha and dark-mode-first-visit scenarios and that code excerpts change theme without re-highlighting
+- [ ] 10.1 Create a Figma design file with mockups of the three screens (service document with the prose-to-code connection and environment switch, history, drift) in both Catppuccin Latte and Mocha, using the palette as Figma variables and realistic content from the S3 fixture; verify every doc-viewer scenario is visible in at least one frame
+- [ ] 10.2 Review the Figma mockups with the user and record the approved file URL and frame links in `docs/dashboard-design.md`; verify the user has approved the mockups before any of 10.3 to 10.7 starts
+- [ ] 10.3 Create the viewer project (Vite 8.4.2, @vitejs/plugin-react 6.3.1, React 19.3.1, TypeScript 7.0.2, React Router 8.5.4 with `createHashRouter`, CSS Modules, Vitest 5.1.2 and Testing Library 16.3.3; design D12) and embed its build output via `go:embed`, and extend `make licenses` and CI to check npm dependency licenses against the same allow list; verify `tfdoc build --out site/` produces a site that loads from a static file server and the npm license check fails when the allow list excludes a license in use
+- [ ] 10.4 Generate the data bundle (document AST, facts, source excerpts, history, drift); verify a golden test of the bundle for the fixture
+- [ ] 10.5 Implement the service document screen with the prose-to-code connection, environment switching with difference highlighting, and status indicators; verify with component tests for each doc-viewer scenario
+- [ ] 10.6 Implement the history and drift screens with links to chapters; verify with component tests for the navigation and drift scenarios
+- [ ] 10.7 Implement the Catppuccin Latte and Mocha themes (CSS custom properties generated from `@catppuccin/palette` 1.8.0, `data-theme` switch, `prefers-color-scheme` default, `localStorage` persistence) and Shiki 4.6.1 dual-theme highlighting with the `terraform` grammar; verify the switch-to-Mocha and dark-mode-first-visit scenarios and that code excerpts change theme without re-highlighting
 
 ## 11. `tfdoc init` and CI workflows
 

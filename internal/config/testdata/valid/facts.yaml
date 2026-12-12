@@ -1,0 +1,15 @@
+env: prod
+service: s3
+chapters:
+  backup_restore:
+    versioning_status:
+      value: Enabled
+      origin: static
+      address: aws_s3_bucket_versioning.main
+      source: modules/s3/main.tf#L12
+      note: 監査要件
+    kms_key:
+      status: unknown
+      origin: static
+      address: aws_s3_bucket_server_side_encryption_configuration.main
+      source: modules/s3/main.tf#L20

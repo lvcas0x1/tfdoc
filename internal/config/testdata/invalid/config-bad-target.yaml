@@ -1,0 +1,2 @@
+environments: [{name: prod, root: envs/prod}]
+publish: {target: netlify}

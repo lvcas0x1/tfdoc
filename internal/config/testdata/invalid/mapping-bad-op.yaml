@@ -1,0 +1,2 @@
+resources: []
+derived: [{service: aurora, chapter: availability, fact: az_count, op: sum, of: availability.instance_az}]
