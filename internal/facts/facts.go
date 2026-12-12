@@ -166,6 +166,7 @@ func toFact(c candidate, plan *terraform.Plan) config.Fact {
 		Origin:  "static",
 		Address: c.inst.Address,
 		Source:  terraform.SourceRef(c.attr.Source),
+		Note:    c.attr.Note,
 	}
 	if c.attr.Known {
 		f.Value = GoValue(c.attr.Value)

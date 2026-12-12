@@ -42,6 +42,7 @@ type Attribute struct {
 	Known       bool
 	Source      hcl.Range // where the effective value is defined
 	Range       hcl.Range // the attribute in the resource block
+	Note        string    // comment on the attribute's line or directly above it
 }
 
 // SourceRef formats a range as <path>#L<line>.

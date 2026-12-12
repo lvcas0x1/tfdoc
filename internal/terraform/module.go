@@ -47,7 +47,8 @@ type module struct {
 	localKeys []string
 	calls     []*moduleCall
 	resources []*resourceBlock
-	providers map[string]string // local name -> source
+	providers map[string]string   // local name -> source
+	comments  map[string]comments // file -> comments
 }
 
 var moduleMeta = map[string]bool{"source": true, "version": true, "providers": true, "depends_on": true, "for_each": true, "count": true}
@@ -70,6 +71,7 @@ func loadModule(p *hclparse.Parser, repoRoot, dir string) (*module, error) {
 		variables: map[string]*variable{},
 		locals:    map[string]*hclsyntax.Attribute{},
 		providers: map[string]string{},
+		comments:  map[string]comments{},
 	}
 	for _, f := range files {
 		rel := path.Join(dir, f)
@@ -85,6 +87,7 @@ func loadModule(p *hclparse.Parser, repoRoot, dir string) (*module, error) {
 		if !ok {
 			return nil, fmt.Errorf("parse %s: not native HCL syntax", rel)
 		}
+		m.comments[rel] = lexComments(src, rel)
 		if err := m.addBody(body); err != nil {
 			return nil, fmt.Errorf("%s: %w", rel, err)
 		}

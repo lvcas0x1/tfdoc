@@ -208,6 +208,7 @@ func (l *loader) attributes(s *scope, body *hclsyntax.Body, pathPrefix, indexedP
 			Known:       known,
 			Source:      sourceOf(a.Expr, s, nil),
 			Range:       a.SrcRange,
+			Note:        s.mod.comments[a.SrcRange.Filename].note(a.SrcRange.Start.Line),
 		})
 	}
 	seen := map[string]int{}
