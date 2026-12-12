@@ -6,5 +6,5 @@ import "embed"
 
 // FS holds the templates.
 //
-//go:embed tfdoc
+//go:embed tfdoc github
 var FS embed.FS

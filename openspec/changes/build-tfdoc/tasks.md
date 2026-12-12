@@ -100,7 +100,7 @@
 
 - [ ] 12.1 Configure GoReleaser v2.20.6 for darwin/linux × amd64/arm64, checksums, embedded viewer, and a Homebrew tap via `homebrew_casks`, shipping `LICENSE` and a generated `THIRD_PARTY_NOTICES` (with source URLs and versions of MPL-2.0 components, including hcl/v2, terraform-json, and the Shiki `terraform`/`hcl` grammars) in every archive; verify `goreleaser release --snapshot --clean` succeeds and the archives contain both files
 - [x] 12.2 Record the tfdoc version in generated files and warn on newer major versions; verify the older-binary scenario
-- [ ] 12.3 Write the README with installation, quick start, and command reference; verify the quick start runs as written on the fixture
+- [x] 12.3 Write the README with installation, quick start, and command reference; verify the quick start runs as written on the fixture
 
 ## 13. Import of existing documents
 
