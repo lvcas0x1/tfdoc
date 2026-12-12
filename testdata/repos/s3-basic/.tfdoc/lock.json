@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "chapters": {
+    "prod/s3/availability": {
+      "hash": "sha256:eaf18354839c2207e94dbdc4f7f95546be2bf4216622ffd1e892d8008c97a47a",
+      "facts": {
+        "delete_marker_replication__data": "Enabled",
+        "delete_marker_replication__logs": "Enabled",
+        "replica_bucket__data": "arn:aws:s3:::example-prod-replica",
+        "replica_bucket__logs": "arn:aws:s3:::example-prod-replica",
+        "replica_storage_class__data": "STANDARD",
+        "replica_storage_class__logs": "STANDARD",
+        "replication_status__data": "Enabled",
+        "replication_status__logs": "Enabled",
+        "transition_days__data": 30,
+        "transition_days__logs": 30,
+        "transition_storage_class__data": "STANDARD_IA",
+        "transition_storage_class__logs": "STANDARD_IA"
+      }
+    },
+    "prod/s3/backup_restore": {
+      "hash": "sha256:0a62fae96f076d67f68764b01b1700842b841e36410772e831a2652267340aca",
+      "facts": {
+        "lifecycle_rule_status__data": "Enabled",
+        "lifecycle_rule_status__logs": "Enabled",
+        "noncurrent_days__data": 90,
+        "noncurrent_days__logs": 90,
+        "versioning_status__data": "Enabled",
+        "versioning_status__logs": "Enabled"
+      }
+    },
+    "prod/s3/migration": {
+      "hash": "sha256:ade05a6d68971cf0b53b6e4addbeb1c7d5c3ff828d1ac42e188d3e1db633ca65",
+      "facts": {}
+    },
+    "prod/s3/overview": {
+      "hash": "sha256:594c716b41e2873c87b2ef9d2463bdcf17858f1823fd545fdada9a2ca14b1f49",
+      "facts": {
+        "bucket_name__data": "example-prod-data",
+        "bucket_name__logs": "example-prod-logs"
+      }
+    },
+    "prod/s3/performance": {
+      "hash": "sha256:ade05a6d68971cf0b53b6e4addbeb1c7d5c3ff828d1ac42e188d3e1db633ca65",
+      "facts": {}
+    },
+    "prod/s3/scalability": {
+      "hash": "sha256:ade05a6d68971cf0b53b6e4addbeb1c7d5c3ff828d1ac42e188d3e1db633ca65",
+      "facts": {}
+    },
+    "prod/s3/security": {
+      "hash": "sha256:e7e5a62b79d2c9b1556359db1869fc054bc141b3b057b33e07c8a45a7a7f1d4b",
+      "facts": {
+        "block_public_acls__data": true,
+        "block_public_acls__logs": true,
+        "block_public_policy__data": true,
+        "block_public_policy__logs": true,
+        "bucket_key_enabled__data": true,
+        "bucket_key_enabled__logs": true,
+        "ignore_public_acls__data": true,
+        "ignore_public_acls__logs": true,
+        "kms_key__data": "(unknown)",
+        "kms_key__logs": "(unknown)",
+        "replication_role__data": "arn:aws:iam::111122223333:role/example-s3-replication",
+        "replication_role__logs": "arn:aws:iam::111122223333:role/example-s3-replication",
+        "restrict_public_buckets__data": true,
+        "restrict_public_buckets__logs": true,
+        "sse_algorithm__data": "aws:kms",
+        "sse_algorithm__logs": "aws:kms"
+      }
+    },
+    "prod/s3/service_selection": {
+      "hash": "sha256:ade05a6d68971cf0b53b6e4addbeb1c7d5c3ff828d1ac42e188d3e1db633ca65",
+      "facts": {}
+    },
+    "prod/s3/sla": {
+      "hash": "sha256:8c64be315bfb0f73fe14a2a10d267e358637ecf938726cbf2fdfe6b67ed14c82",
+      "facts": {
+        "commitment__infrequent_access_classes": "Infrequent access classes",
+        "commitment__standard_classes": "Standard classes",
+        "published": true,
+        "uptime_percent__infrequent_access_classes": 99,
+        "uptime_percent__standard_classes": 99.9
+      }
+    },
+    "stg/s3/availability": {
+      "hash": "sha256:4eba8a6c0b9ff8a98e2353512818c28abe9aa1a3050d97bdf47237704da88281",
+      "facts": {
+        "transition_days": 30,
+        "transition_storage_class": "STANDARD_IA"
+      }
+    },
+    "stg/s3/backup_restore": {
+      "hash": "sha256:7ed3c90453f2679d354669f174b5c466a5dd9d4ce4928c9ca274b0c00679ba15",
+      "facts": {
+        "lifecycle_rule_status": "Enabled",
+        "noncurrent_days": 7,
+        "versioning_status": "Suspended"
+      }
+    },
+    "stg/s3/migration": {
+      "hash": "sha256:ade05a6d68971cf0b53b6e4addbeb1c7d5c3ff828d1ac42e188d3e1db633ca65",
+      "facts": {}
+    },
+    "stg/s3/overview": {
+      "hash": "sha256:c119324325cfbd5187eb6caa0bcb2a036ff760e29796ba6690c395d246e08575",
+      "facts": {
+        "bucket_name": "example-stg-logs"
+      }
+    },
+    "stg/s3/performance": {
+      "hash": "sha256:ade05a6d68971cf0b53b6e4addbeb1c7d5c3ff828d1ac42e188d3e1db633ca65",
+      "facts": {}
+    },
+    "stg/s3/scalability": {
+      "hash": "sha256:ade05a6d68971cf0b53b6e4addbeb1c7d5c3ff828d1ac42e188d3e1db633ca65",
+      "facts": {}
+    },
+    "stg/s3/security": {
+      "hash": "sha256:aad0088e706865e4c8847a870f9eb0911772b4e41ef1a74c4ce0c4b9c088d14b",
+      "facts": {
+        "block_public_acls": true,
+        "block_public_policy": true,
+        "bucket_key_enabled": true,
+        "ignore_public_acls": true,
+        "kms_key": "(unknown)",
+        "restrict_public_buckets": true,
+        "sse_algorithm": "aws:kms"
+      }
+    },
+    "stg/s3/service_selection": {
+      "hash": "sha256:ade05a6d68971cf0b53b6e4addbeb1c7d5c3ff828d1ac42e188d3e1db633ca65",
+      "facts": {}
+    },
+    "stg/s3/sla": {
+      "hash": "sha256:8c64be315bfb0f73fe14a2a10d267e358637ecf938726cbf2fdfe6b67ed14c82",
+      "facts": {
+        "commitment__infrequent_access_classes": "Infrequent access classes",
+        "commitment__standard_classes": "Standard classes",
+        "published": true,
+        "uptime_percent__infrequent_access_classes": 99,
+        "uptime_percent__standard_classes": 99.9
+      }
+    }
+  }
+}
