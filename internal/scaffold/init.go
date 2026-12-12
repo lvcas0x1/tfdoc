@@ -202,6 +202,27 @@ func Init(opts InitOptions) (*InitResult, error) {
 		res.Changes = append(res.Changes, Change{Path: ".git/hooks/pre-commit", Action: "skipped", Note: skipped})
 		res.ManualSteps = append(res.ManualSteps, "Run `tfdoc check` in your pre-commit hook: "+skipped+".")
 	}
+	wf := WorkflowData{Version: InstallVersion(opts.Version), Envs: envs, DefaultBranch: DefaultBranch(opts.Root), Publish: "github_pages", Cron: DefaultCron}
+	if cur, err := config.LoadFile[config.Config](config.KindConfig, filepath.Join(opts.Root, ".tfdoc", "config.yaml")); err == nil {
+		wf.Envs = nil
+		for _, e := range cur.Environments {
+			wf.Envs = append(wf.Envs, Env{Name: e.Name, Root: e.Root, Tfvars: e.Tfvars})
+		}
+		if cur.Publish != nil {
+			wf.Publish, wf.Bucket, wf.Prefix = cur.Publish.Target, cur.Publish.Bucket, cur.Publish.Prefix
+		}
+	}
+	written, kept, err := WriteWorkflows(opts.Root, opts.Templates, wf)
+	if err != nil {
+		return nil, err
+	}
+	for _, w := range written {
+		res.add(w, true, "")
+	}
+	for _, k := range kept {
+		res.add(k, false, "already exists; left unchanged")
+	}
+
 	if len(opts.Owners) > 0 {
 		changed, err := WriteCodeowners(opts.Root, opts.Owners)
 		if err != nil {
