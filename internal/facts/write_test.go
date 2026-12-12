@@ -36,7 +36,7 @@ var s3TestMapping = &config.Mapping{Resources: []config.ResourceMapping{
 func classifyS3(t *testing.T, env string) *Result {
 	t.Helper()
 	res := mustLoad(t, filepath.Join("..", "..", "testdata", "repos", "s3-basic"), "envs/"+env+".tfvars")
-	return Classify(env, res, s3TestMapping, nil)
+	return Classify(env, res, s3TestMapping, Options{})
 }
 
 func TestMarshalGolden(t *testing.T) {

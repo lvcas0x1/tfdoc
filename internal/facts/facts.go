@@ -43,11 +43,19 @@ type candidate struct {
 	attr                   terraform.Attribute
 }
 
-// Classify applies the mapping to the evaluated instances of env. When
-// services is non-empty, only those services are kept.
-func Classify(env string, res *terraform.Result, m *config.Mapping, services []string) *Result {
+// Options control classification.
+type Options struct {
+	// Services keeps only these services when non-empty.
+	Services []string
+	// Plan, when set, fills facts that static evaluation left unknown and
+	// marks sensitive values. Planned values never override static ones.
+	Plan *terraform.Plan
+}
+
+// Classify applies the mapping to the evaluated instances of env.
+func Classify(env string, res *terraform.Result, m *config.Mapping, opts Options) *Result {
 	inScope := map[string]bool{}
-	for _, s := range services {
+	for _, s := range opts.Services {
 		inScope[s] = true
 	}
 	byType := map[string]*config.ResourceMapping{}
@@ -94,7 +102,7 @@ func Classify(env string, res *terraform.Result, m *config.Mapping, services []s
 			if svc.Chapters[c.chapter] == nil {
 				svc.Chapters[c.chapter] = map[string]config.Fact{}
 			}
-			svc.Chapters[c.chapter][names[i]] = toFact(c)
+			svc.Chapters[c.chapter][names[i]] = toFact(c, opts.Plan)
 		}
 	}
 	sort.Slice(out.Unmapped, func(i, j int) bool {
@@ -133,7 +141,7 @@ func ignored(rm *config.ResourceMapping, path string) bool {
 	return false
 }
 
-func toFact(c candidate) config.Fact {
+func toFact(c candidate, plan *terraform.Plan) config.Fact {
 	f := config.Fact{
 		Origin:  "static",
 		Address: c.inst.Address,
@@ -143,6 +151,16 @@ func toFact(c candidate) config.Fact {
 		f.Value = GoValue(c.attr.Value)
 	} else {
 		f.Status = "unknown"
+	}
+	if plan == nil {
+		return f
+	}
+	v, found, sensitive := plan.Lookup(c.inst.Address, c.attr.IndexedPath)
+	switch {
+	case sensitive:
+		f.Value, f.Status, f.Sensitive = nil, "", true
+	case f.Status == "unknown" && found:
+		f.Value, f.Status, f.Origin = normalizeNumbers(v), "", "plan"
 	}
 	return f
 }
