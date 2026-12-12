@@ -228,3 +228,31 @@ func TestS3PresetMatchesFixture(t *testing.T) {
 		t.Fatal("init's copy of the S3 preset differs from the preset")
 	}
 }
+
+// Task 12.3: the README quick start runs as written on the fixture.
+func TestReadmeQuickStart(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	readme := string(b)
+	start := strings.Index(readme, "## Quick start")
+	block := readme[start:]
+	block = block[strings.Index(block, "```sh\n")+6:]
+	block = block[:strings.Index(block, "```")]
+	repo := terraformOnly(t)
+	for _, line := range strings.Split(strings.TrimSpace(block), "\n") {
+		args := strings.Fields(line)
+		if args[0] != "tfdoc" {
+			t.Fatalf("quick start line %q is not a tfdoc command", line)
+		}
+		if _, errOut, code := run(t, append(args[1:], "--repo", repo)...); code != 0 {
+			t.Fatalf("%s: exit %d %s", line, code, errOut)
+		}
+	}
+	for _, cmd := range []string{"tfdoc check", "tfdoc lock"} {
+		if !strings.Contains(readme, cmd) {
+			t.Fatalf("README lacks %s", cmd)
+		}
+	}
+}
