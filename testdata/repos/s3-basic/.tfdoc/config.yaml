@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/config.schema.json
+environments:
+  - name: prod
+    root: .
+    tfvars: [envs/prod.tfvars]
+  - name: stg
+    root: .
+    tfvars: [envs/stg.tfvars]

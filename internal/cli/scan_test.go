@@ -37,9 +37,9 @@ const testConfig = `environments:
     tfvars: [envs/stg.tfvars]
 `
 
-// copyFixture copies the S3 fixture into a temporary repository with a
-// minimal .tfdoc configuration.
-func copyFixture(t *testing.T) string {
+// copyRepo copies the S3 fixture, including its .tfdoc configuration, into
+// a temporary directory.
+func copyRepo(t *testing.T) string {
 	t.Helper()
 	src := filepath.Join("..", "..", "testdata", "repos", "s3-basic")
 	dst := t.TempDir()
@@ -58,6 +58,17 @@ func copyFixture(t *testing.T) string {
 		return os.WriteFile(filepath.Join(dst, rel), data, 0o644)
 	})
 	if err != nil {
+		t.Fatal(err)
+	}
+	return dst
+}
+
+// copyFixture copies the S3 fixture and replaces its configuration with a
+// minimal one, so tests control the mapping.
+func copyFixture(t *testing.T) string {
+	t.Helper()
+	dst := copyRepo(t)
+	if err := os.Remove(filepath.Join(dst, ".tfdoc", "sla.yaml")); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.MkdirAll(filepath.Join(dst, ".tfdoc"), 0o755); err != nil {
@@ -202,5 +213,42 @@ func TestScanAppliesSLACatalog(t *testing.T) {
 	data, _ := os.ReadFile(filepath.Join(repo, "docs/services/stg/s3.facts.yaml"))
 	if !strings.Contains(string(data), "commitment__s3_standard:") || !strings.Contains(string(data), "origin: sla_catalog") {
 		t.Fatalf("SLA facts missing:\n%s", data)
+	}
+}
+
+// Task 3.9: the MVP S3 mapping covers every attribute of the fixture and
+// yields facts for every chapter that has S3 attributes.
+func TestScanMVPS3Mapping(t *testing.T) {
+	repo := copyRepo(t)
+	out, errOut, code := run(t, "scan", "--repo", repo, "--format", "json")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, errOut)
+	}
+	var res struct {
+		Unmapped []struct{ Env, Address, Path string }
+	}
+	if err := json.Unmarshal([]byte(out), &res); err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Unmapped) != 0 {
+		t.Fatalf("unmapped attributes: %+v", res.Unmapped)
+	}
+	data, err := os.ReadFile(filepath.Join(repo, "docs/services/prod/s3.facts.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(data)
+	for _, want := range []string{
+		"  overview:\n", "  backup_restore:\n", "  availability:\n", "  security:\n", "  sla:\n",
+		"bucket_name__data:", "versioning_status__data:", "noncurrent_days__data:", "replica_bucket__data:",
+		"block_public_acls__logs:", "commitment__standard_classes:", "commitment__infrequent_access_classes:",
+	} {
+		if !strings.Contains(s, want) {
+			t.Errorf("prod facts missing %q", want)
+		}
+	}
+	stg, _ := os.ReadFile(filepath.Join(repo, "docs/services/stg/s3.facts.yaml"))
+	if strings.Contains(string(stg), "replica_bucket") {
+		t.Error("stg has no replication (count = 0) but has replication facts")
 	}
 }
