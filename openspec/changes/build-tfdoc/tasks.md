@@ -29,10 +29,10 @@
 
 ## 4. Document model and `tfdoc check`
 
-- [ ] 4.1 Parse documents with goldmark v1.8.7 into chapters, front matter, ADR blocks, fact links, and declared-value links; verify parser tests on valid and malformed documents
-- [ ] 4.2 Implement the findings model (severity, assignee agent/human, location) with text and JSON output and exit codes; verify the warnings-only and JSON scenarios
-- [ ] 4.3 Implement structure, required-facts, fact-link value/chapter, unknown-fact, unmapped, orphaned-document, and pending-approval checks with NFKC value comparison (design D6); verify one test per scenario in the document-validation spec
-- [ ] 4.4 Implement the bare-value check with exemptions and `config.yaml` allow patterns; verify the unlinked-number and heading-number scenarios plus full-width digit cases
+- [x] 4.1 Parse documents with goldmark v1.8.7 into chapters, front matter, ADR blocks, fact links, and declared-value links; verify parser tests on valid and malformed documents
+- [x] 4.2 Implement the findings model (severity, assignee agent/human, location) with text and JSON output and exit codes; verify the warnings-only and JSON scenarios
+- [x] 4.3 Implement structure, required-facts, fact-link value/chapter, unknown-fact, unmapped, orphaned-document, and pending-approval checks with NFKC value comparison (design D6); verify one test per scenario in the document-validation spec
+- [x] 4.4 Implement the bare-value check with exemptions and `config.yaml` allow patterns; verify the unlinked-number and heading-number scenarios plus full-width digit cases
 - [ ] 4.5 Embed OPA v1.23.2 (`opa/v1/rego`), evaluate `.tfdoc/rules/*.rego` with `{env, service, facts, declared, chapters}` input, and ship the sample `multi_az.rego` rule; verify the production-requires-Multi-AZ-SLA scenario
 - [ ] 4.6 Add the contradicting-comment warning (a number in a fact's note differs from its value); verify the outdated-comment scenario
 - [ ] 4.7 Document the document format, fact-link syntax, ADR format, and check catalogue in `docs/document-format.md`; verify its examples pass `tfdoc check` in a docs test

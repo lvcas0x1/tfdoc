@@ -4,19 +4,8 @@ package app
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 
-	"github.com/lvcas0x1/tfdoc/internal/config"
 	"github.com/lvcas0x1/tfdoc/internal/facts"
-	"github.com/lvcas0x1/tfdoc/internal/terraform"
-)
-
-// Paths of tfdoc files, relative to the repository root.
-const (
-	ConfigPath  = ".tfdoc/config.yaml"
-	MappingPath = ".tfdoc/mapping.yaml"
-	SLAPath     = ".tfdoc/sla.yaml"
 )
 
 // ScanOptions select what tfdoc scan evaluates.
@@ -43,64 +32,41 @@ type UnmappedAttr struct {
 	Source  string `json:"source"`
 }
 
-// Scan extracts facts for every configured environment and writes the facts files.
+// Scan extracts facts for every configured environment, writes the facts
+// files, and updates fact-link destinations in existing documents.
 func Scan(opts ScanOptions) (*ScanResult, error) {
-	cfg, err := config.LoadFile[config.Config](config.KindConfig, filepath.Join(opts.RepoRoot, ConfigPath))
+	p, err := LoadProject(opts.RepoRoot, false)
 	if err != nil {
 		return nil, err
-	}
-	mapping, err := config.LoadFile[config.Mapping](config.KindMapping, filepath.Join(opts.RepoRoot, MappingPath))
-	if err != nil {
-		return nil, err
-	}
-	var catalog *config.SLACatalog
-	if _, err := os.Stat(filepath.Join(opts.RepoRoot, SLAPath)); err == nil {
-		if catalog, err = config.LoadFile[config.SLACatalog](config.KindSLA, filepath.Join(opts.RepoRoot, SLAPath)); err != nil {
-			return nil, err
-		}
 	}
 	if opts.PlanJSON != "" && opts.Env == "" {
 		return nil, fmt.Errorf("--plan-json requires --env, because a plan belongs to one environment")
 	}
 	out := &ScanResult{Changed: []string{}, Unmapped: []UnmappedAttr{}, Warnings: []string{}, Services: map[string][]string{}}
 	matched := false
-	for _, env := range cfg.Environments {
+	for _, env := range p.Config.Environments {
 		if opts.Env != "" && env.Name != opts.Env {
 			continue
 		}
 		matched = true
-		res, err := terraform.Load(terraform.Env{RepoRoot: opts.RepoRoot, Root: env.Root, Tfvars: env.Tfvars})
+		plan := ""
+		if opts.Env != "" {
+			plan = opts.PlanJSON
+		}
+		ex, err := p.Extract(env, plan)
 		if err != nil {
-			return nil, fmt.Errorf("environment %s: %w", env.Name, err)
+			return nil, err
 		}
-		for _, w := range res.Warnings {
-			out.Warnings = append(out.Warnings, env.Name+": "+w)
-		}
-		planPath := env.PlanJSON
-		if opts.PlanJSON != "" {
-			planPath = opts.PlanJSON
-		}
-		var plan *terraform.Plan
-		if planPath != "" {
-			if !filepath.IsAbs(planPath) {
-				planPath = filepath.Join(opts.RepoRoot, planPath)
-			}
-			if plan, err = terraform.LoadPlan(planPath); err != nil {
-				return nil, fmt.Errorf("environment %s: %w", env.Name, err)
-			}
-		}
-		classified := facts.Classify(env.Name, res, mapping, facts.Options{Services: cfg.Services, Plan: plan})
-		for _, u := range classified.Unmapped {
+		out.Warnings = append(out.Warnings, ex.Warnings...)
+		for _, u := range ex.Facts.Unmapped {
 			out.Unmapped = append(out.Unmapped, UnmappedAttr{Env: env.Name, Address: u.Address, Path: u.Path, Source: u.Source})
 		}
-		facts.ApplyDerived(classified.Services, mapping)
-		facts.ApplySLA(classified.Services, catalog)
-		changed, err := facts.Write(opts.RepoRoot, opts.Version, classified.Services)
+		changed, err := facts.Write(opts.RepoRoot, opts.Version, ex.Facts.Services)
 		if err != nil {
 			return nil, err
 		}
 		out.Changed = append(out.Changed, changed...)
-		for name, svc := range classified.Services {
+		for name, svc := range ex.Facts.Services {
 			out.Services[env.Name] = append(out.Services[env.Name], name)
 			doc, err := rewriteDocLinks(opts.RepoRoot, env.Name, name, svc.Chapters)
 			if err != nil {

@@ -18,7 +18,7 @@ func newRootCmd(stdout, stderr io.Writer) *cobra.Command {
 	root.SetOut(stdout)
 	root.SetErr(stderr)
 	root.PersistentFlags().String("repo", ".", "root directory of the Terraform repository")
-	root.AddCommand(newVersionCmd(), newScanCmd())
+	root.AddCommand(newVersionCmd(), newScanCmd(), newCheckCmd())
 	return root
 }
 
@@ -32,7 +32,9 @@ func Execute(args []string, stdout, stderr io.Writer) int {
 	root := newRootCmd(stdout, stderr)
 	root.SetArgs(args)
 	if err := root.Execute(); err != nil {
-		root.PrintErrln("Error:", err)
+		if err != errFindings {
+			root.PrintErrln("Error:", err)
+		}
 		return 1
 	}
 	return 0

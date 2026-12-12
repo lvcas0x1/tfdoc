@@ -71,6 +71,9 @@ func copyFixture(t *testing.T) string {
 	if err := os.Remove(filepath.Join(dst, ".tfdoc", "sla.yaml")); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.RemoveAll(filepath.Join(dst, "docs")); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.MkdirAll(filepath.Join(dst, ".tfdoc"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -250,5 +253,40 @@ func TestScanMVPS3Mapping(t *testing.T) {
 	stg, _ := os.ReadFile(filepath.Join(repo, "docs/services/stg/s3.facts.yaml"))
 	if strings.Contains(string(stg), "replica_bucket") {
 		t.Error("stg has no replication (count = 0) but has replication facts")
+	}
+}
+
+// Scenarios: Only warnings (exit 0) and JSON output.
+func TestCheckCommandJSONAndExitCode(t *testing.T) {
+	repo := copyRepo(t)
+	out, errOut, code := run(t, "check", "--repo", repo, "--format", "json")
+	if code != 0 {
+		t.Fatalf("exit %d (warnings only must exit 0): %s %s", code, out, errOut)
+	}
+	var rep struct {
+		Findings []struct {
+			Severity, Assignee, Check, Env, Service, Chapter, File, Message string
+			Line                                                            int
+		}
+		Errors, Warnings int
+	}
+	if err := json.Unmarshal([]byte(out), &rep); err != nil {
+		t.Fatalf("invalid JSON: %v\n%s", err, out)
+	}
+	if rep.Errors != 0 || rep.Warnings == 0 {
+		t.Fatalf("errors=%d warnings=%d", rep.Errors, rep.Warnings)
+	}
+	f := rep.Findings[0]
+	if f.Severity == "" || f.Assignee == "" || f.Check == "" || f.Env == "" || f.Service == "" || f.File == "" || f.Line == 0 || f.Message == "" {
+		t.Fatalf("finding lacks fields: %+v", f)
+	}
+	doc := filepath.Join(repo, "docs/services/prod/s3.md")
+	b, _ := os.ReadFile(doc)
+	if err := os.WriteFile(doc, []byte(strings.Replace(string(b), "[90 日間]", "[7 日間]", 1)), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out, _, code = run(t, "check", "--repo", repo)
+	if code == 0 || !strings.Contains(out, "error (fact-link, agent)") {
+		t.Fatalf("exit %d, output:\n%s", code, out)
 	}
 }

@@ -101,7 +101,9 @@ func Write(repoRoot, version string, services map[string]*Service) ([]string, er
 		}
 		rel := FilePath(s.Env, s.Service)
 		abs := filepath.Join(repoRoot, filepath.FromSlash(rel))
-		if old, err := os.ReadFile(abs); err == nil && bytes.Equal(old, data) {
+		// The recorded tfdoc version alone does not make a file stale;
+		// otherwise every new build would rewrite every facts file.
+		if old, err := os.ReadFile(abs); err == nil && bytes.Equal(withoutVersion(old), withoutVersion(data)) {
 			continue
 		}
 		if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil {
@@ -113,4 +115,32 @@ func Write(repoRoot, version string, services map[string]*Service) ([]string, er
 		changed = append(changed, rel)
 	}
 	return changed, nil
+}
+
+func withoutVersion(b []byte) []byte {
+	lines := bytes.Split(b, []byte("\n"))
+	out := lines[:0]
+	for _, l := range lines {
+		if !bytes.HasPrefix(l, []byte("tfdoc_version:")) {
+			out = append(out, l)
+		}
+	}
+	return bytes.Join(out, []byte("\n"))
+}
+
+// IsCurrent reports whether the facts file of s on disk matches s, ignoring
+// the recorded tfdoc version. A missing file is not current.
+func IsCurrent(repoRoot string, s *Service) (bool, error) {
+	data, err := Marshal(s.FactsFile(""))
+	if err != nil {
+		return false, err
+	}
+	old, err := os.ReadFile(filepath.Join(repoRoot, filepath.FromSlash(FilePath(s.Env, s.Service))))
+	if os.IsNotExist(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return bytes.Equal(withoutVersion(old), withoutVersion(data)), nil
 }

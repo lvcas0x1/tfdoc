@@ -114,3 +114,17 @@ func TestWriteTwiceProducesNoChange(t *testing.T) {
 		t.Fatal("file content changed on the second write")
 	}
 }
+
+func TestVersionChangeAloneDoesNotRewrite(t *testing.T) {
+	dir := t.TempDir()
+	if _, err := Write(dir, "v1.0.0", classifyS3(t, "prod").Services); err != nil {
+		t.Fatal(err)
+	}
+	changed, err := Write(dir, "v1.0.1-0.20261213-abcdef", classifyS3(t, "prod").Services)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(changed) != 0 {
+		t.Fatalf("a new tfdoc version alone rewrote %v", changed)
+	}
+}
