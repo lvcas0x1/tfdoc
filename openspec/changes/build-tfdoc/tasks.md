@@ -75,8 +75,8 @@
 
 ## 9. Change history (`tfdoc history`)
 
-- [ ] 9.1 Fetch merged PRs with files, labels, and check results through the GitHub GraphQL API using a token from the environment; verify with recorded API responses and the no-token scenario
-- [ ] 9.2 Map changed files to Terraform files, document chapters, and ADR changes, and write `docs/status/history.md` incrementally, and expose it as the `history` MCP tool; verify the PR-changed-chapter, ADR-accepted, and second-run scenarios
+- [x] 9.1 Fetch merged PRs with files, labels, and check results through the GitHub GraphQL API using a token from the environment; verify with recorded API responses and the no-token scenario
+- [x] 9.2 Map changed files to Terraform files, document chapters, and ADR changes, and write `docs/status/history.md` incrementally, and expose it as the `history` MCP tool; verify the PR-changed-chapter, ADR-accepted, and second-run scenarios
 
 ## 10. Viewer (`tfdoc build`)
 

@@ -133,7 +133,7 @@ func TestToolsAreListed(t *testing.T) {
 	for _, tool := range res.Tools {
 		names = append(names, tool.Name)
 	}
-	if strings.Join(names, ",") != "check,drift,lock,scan,todo" {
+	if strings.Join(names, ",") != "check,drift,history,lock,scan,todo" {
 		t.Fatalf("tools = %v", names)
 	}
 }

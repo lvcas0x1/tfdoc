@@ -79,7 +79,23 @@ func New(root, version string) *mcp.Server {
 		}
 		return nil, *res, nil
 	})
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "history",
+		Description: "Fetch merged pull requests from GitHub (token from GITHUB_TOKEN or GH_TOKEN) and write docs/status/history.md. Same as `tfdoc history --format json`.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in HistoryInput) (*mcp.CallToolResult, app.HistoryResult, error) {
+		res, err := app.History(ctx, app.HistoryOptions{RepoRoot: root, GitHubRepo: in.GitHubRepo, Full: in.Full})
+		if err != nil {
+			return nil, app.HistoryResult{}, err
+		}
+		return nil, *res, nil
+	})
 	return s
+}
+
+// HistoryInput are the arguments of the history tool.
+type HistoryInput struct {
+	GitHubRepo string `json:"github_repo,omitempty" jsonschema:"GitHub repository as owner/name"`
+	Full       bool   `json:"full,omitempty" jsonschema:"rebuild from all merged pull requests"`
 }
 
 // DriftInput are the arguments of the drift tool.
