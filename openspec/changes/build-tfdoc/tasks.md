@@ -18,8 +18,8 @@
 
 - [x] 3.1 Parse `.tf`/`.tfvars` with hcl/v2 and build a per-environment evaluation context (variable defaults, tfvars, locals, local and downloaded modules); verify unit tests resolve the S3 fixture's tfvars-driven `noncurrent_days` to `90` for prod and `7` for stg
 - [x] 3.2 Record effective source locations (tfvars/default/local/resource line) and mark unresolvable references and unsupported functions as `unknown`; verify tests for the data-source case and the tfvars line case from the fact-extraction spec
-- [ ] 3.3 Apply `mapping.yaml` (service, chapter, fact, labels, ignore), generate unique fact IDs for repeated resources and instances, and report unmapped attributes; verify the two-cluster and unmapped-attribute scenarios
-- [ ] 3.4 Write deterministic `docs/services/<env>/<service>.facts.yaml`; verify golden-file tests and that two consecutive scans produce no diff
+- [x] 3.3 Apply `mapping.yaml` (service, chapter, fact, labels, ignore), generate unique fact IDs for repeated resources and instances, and report unmapped attributes; verify the two-cluster and unmapped-attribute scenarios
+- [x] 3.4 Write deterministic `docs/services/<env>/<service>.facts.yaml`; verify golden-file tests and that two consecutive scans produce no diff
 - [ ] 3.5 Add `--plan-json` input with terraform-json v0.29.0 that fills only `unknown` facts and marks sensitive values without storing them; verify the plan-fill and sensitive scenarios with fixture plan JSON
 - [ ] 3.6 Rewrite fact-link destinations in documents when a fact's source moves, editing only link-destination byte ranges via goldmark segments; verify a golden test where only the `#L` anchor changes
 - [ ] 3.7 Implement derived facts (`distinct_count`, `count`, `all`, `any`) and SLA commitment selection from `sla.yaml` (design D16); verify the AZ-count, AZ-not-set, Multi-AZ-selected, and unknown-condition scenarios
