@@ -76,6 +76,26 @@ func Classify(env string, res *terraform.Result, m *config.Mapping, opts Options
 			continue
 		}
 		out.service(env, rm.Service)
+		present := map[string]bool{}
+		for _, a := range inst.Attrs {
+			present[a.Path] = true
+		}
+		// A mapped top-level attribute that the configuration leaves unset
+		// takes the provider's default, which tfdoc cannot know statically:
+		// record it as unknown (plan JSON can fill it). Attributes inside
+		// absent nested blocks describe features that are not configured,
+		// so they produce no fact.
+		for _, am := range rm.Attributes {
+			if strings.Contains(am.Path, ".") || present[am.Path] {
+				continue
+			}
+			key := rm.Service + "\x00" + am.Chapter + "\x00" + am.Fact
+			if _, seen := groups[key]; !seen {
+				order = append(order, key)
+			}
+			groups[key] = append(groups[key], candidate{service: rm.Service, chapter: am.Chapter, fact: am.Fact, inst: inst,
+				attr: terraform.Attribute{Path: am.Path, IndexedPath: am.Path, Source: inst.Range, Range: inst.Range}})
+		}
 		for _, a := range inst.Attrs {
 			am := findAttr(rm, a.Path)
 			if am == nil {

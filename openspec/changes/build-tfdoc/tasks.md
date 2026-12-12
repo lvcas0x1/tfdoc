@@ -22,7 +22,7 @@
 - [x] 3.4 Write deterministic `docs/services/<env>/<service>.facts.yaml`; verify golden-file tests and that two consecutive scans produce no diff
 - [x] 3.5 Add `--plan-json` input with terraform-json v0.29.0 that fills only `unknown` facts and marks sensitive values without storing them; verify the plan-fill and sensitive scenarios with fixture plan JSON
 - [x] 3.6 Rewrite fact-link destinations in documents when a fact's source moves, editing only link-destination byte ranges via goldmark segments; verify a golden test where only the `#L` anchor changes
-- [ ] 3.7 Implement derived facts (`distinct_count`, `count`, `all`, `any`) and SLA commitment selection from `sla.yaml` (design D16); verify the AZ-count, AZ-not-set, Multi-AZ-selected, and unknown-condition scenarios
+- [x] 3.7 Implement derived facts (`distinct_count`, `count`, `all`, `any`) and SLA commitment selection from `sla.yaml` (design D16); verify the AZ-count, AZ-not-set, Multi-AZ-selected, and unknown-condition scenarios
 - [ ] 3.8 Measure scan time on the fixture and a 200-resource synthetic repository; verify it completes in under 2 seconds so it is usable from hooks
 - [ ] 3.9 Write the MVP S3 mapping and SLA catalog entries for the S3 fixture (versioning, encryption, lifecycle and storage classes, replication, public access block); verify scan produces facts for every chapter that has S3 attributes
 - [ ] 3.10 Attach Terraform comments on the same line or the line above a mapped attribute to its fact as `note`; verify the comment-beside-attribute scenario

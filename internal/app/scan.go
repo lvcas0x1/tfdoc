@@ -4,6 +4,7 @@ package app
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 
 	"github.com/lvcas0x1/tfdoc/internal/config"
@@ -15,6 +16,7 @@ import (
 const (
 	ConfigPath  = ".tfdoc/config.yaml"
 	MappingPath = ".tfdoc/mapping.yaml"
+	SLAPath     = ".tfdoc/sla.yaml"
 )
 
 // ScanOptions select what tfdoc scan evaluates.
@@ -51,6 +53,12 @@ func Scan(opts ScanOptions) (*ScanResult, error) {
 	if err != nil {
 		return nil, err
 	}
+	var catalog *config.SLACatalog
+	if _, err := os.Stat(filepath.Join(opts.RepoRoot, SLAPath)); err == nil {
+		if catalog, err = config.LoadFile[config.SLACatalog](config.KindSLA, filepath.Join(opts.RepoRoot, SLAPath)); err != nil {
+			return nil, err
+		}
+	}
 	if opts.PlanJSON != "" && opts.Env == "" {
 		return nil, fmt.Errorf("--plan-json requires --env, because a plan belongs to one environment")
 	}
@@ -85,6 +93,8 @@ func Scan(opts ScanOptions) (*ScanResult, error) {
 		for _, u := range classified.Unmapped {
 			out.Unmapped = append(out.Unmapped, UnmappedAttr{Env: env.Name, Address: u.Address, Path: u.Path, Source: u.Source})
 		}
+		facts.ApplyDerived(classified.Services, mapping)
+		facts.ApplySLA(classified.Services, catalog)
 		changed, err := facts.Write(opts.RepoRoot, opts.Version, classified.Services)
 		if err != nil {
 			return nil, err

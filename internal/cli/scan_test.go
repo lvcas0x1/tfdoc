@@ -180,3 +180,27 @@ func TestScanFollowsMovedSources(t *testing.T) {
 		t.Fatalf("document = %q, want %q", got, want)
 	}
 }
+
+func TestScanAppliesSLACatalog(t *testing.T) {
+	repo := copyFixture(t)
+	catalog := `services:
+  - service: s3
+    select: all
+    commitments:
+      - name: S3 Standard
+        uptime_percent: 99.9
+        publisher: AWS
+        source_url: https://aws.amazon.com/s3/sla/
+        checked_last_updated: "2025-01-01"
+`
+	if err := os.WriteFile(filepath.Join(repo, ".tfdoc", "sla.yaml"), []byte(catalog), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, errOut, code := run(t, "scan", "--repo", repo, "--env", "stg"); code != 0 {
+		t.Fatalf("exit %d: %s", code, errOut)
+	}
+	data, _ := os.ReadFile(filepath.Join(repo, "docs/services/stg/s3.facts.yaml"))
+	if !strings.Contains(string(data), "commitment__s3_standard:") || !strings.Contains(string(data), "origin: sla_catalog") {
+		t.Fatalf("SLA facts missing:\n%s", data)
+	}
+}
