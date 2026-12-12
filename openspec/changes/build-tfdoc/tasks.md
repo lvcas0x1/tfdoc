@@ -70,8 +70,8 @@
 
 ## 8. Drift (`tfdoc drift`)
 
-- [ ] 8.1 Convert `resource_drift` from a refresh-only plan JSON to `docs/status/<env>/drift.md` with fact/chapter links and masking of `before_sensitive`/`after_sensitive` values, and expose it as the `drift` MCP tool; verify the changed-attribute, no-drift, sensitive, and mapped-attribute scenarios with fixture plans
-- [ ] 8.2 Emit drift fingerprints (`env|address|attribute`) in JSON for issue deduplication; verify identical input yields identical fingerprints
+- [x] 8.1 Convert `resource_drift` from a refresh-only plan JSON to `docs/status/<env>/drift.md` with fact/chapter links and masking of `before_sensitive`/`after_sensitive` values, and expose it as the `drift` MCP tool; verify the changed-attribute, no-drift, sensitive, and mapped-attribute scenarios with fixture plans
+- [x] 8.2 Emit drift fingerprints (`env|address|attribute`) in JSON for issue deduplication; verify identical input yields identical fingerprints
 
 ## 9. Change history (`tfdoc history`)
 

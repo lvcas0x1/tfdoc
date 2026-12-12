@@ -69,7 +69,23 @@ func New(root, version string) *mcp.Server {
 		}
 		return nil, *res, nil
 	})
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "drift",
+		Description: "Convert a refresh-only plan (terraform show -json) to docs/status/<env>/drift.md and return the drifted attributes with fingerprints. Same as `tfdoc drift --format json`.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in DriftInput) (*mcp.CallToolResult, app.DriftResult, error) {
+		res, err := app.Drift(app.DriftOptions{RepoRoot: root, Env: in.Env, PlanJSON: in.PlanJSON})
+		if err != nil {
+			return nil, app.DriftResult{}, err
+		}
+		return nil, *res, nil
+	})
 	return s
+}
+
+// DriftInput are the arguments of the drift tool.
+type DriftInput struct {
+	Env      string `json:"env" jsonschema:"environment the plan belongs to"`
+	PlanJSON string `json:"plan_json" jsonschema:"refresh-only plan in JSON form, relative to the repository root"`
 }
 
 // Serve runs the server on standard input and output until the client
