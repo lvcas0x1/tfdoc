@@ -6,23 +6,27 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"sort"
 
 	"github.com/lvcas0x1/tfdoc/agent"
 )
 
-// WriteSkills installs the tfdoc Skill for Claude Code and Codex. Existing
+// WriteSkills installs the tfdoc and tfdoc-import Skills for Claude Code and Codex. Existing
 // files are left alone unless overwrite is true. It returns the written paths.
 func WriteSkills(root string, overwrite bool) ([]string, error) {
 	var written []string
-	for _, rel := range agent.SkillPaths {
-		ok, err := writeFile(root, rel, []byte(agent.Skill), overwrite)
-		if err != nil {
-			return written, err
-		}
-		if ok {
-			written = append(written, rel)
+	for content, paths := range map[string][]string{agent.Skill: agent.SkillPaths, agent.ImportSkill: agent.ImportSkillPaths} {
+		for _, rel := range paths {
+			ok, err := writeFile(root, rel, []byte(content), overwrite)
+			if err != nil {
+				return written, err
+			}
+			if ok {
+				written = append(written, rel)
+			}
 		}
 	}
+	sort.Strings(written)
 	return written, nil
 }
 

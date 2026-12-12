@@ -159,6 +159,7 @@ Import follows the same split as the rest of tfdoc: the CLI is deterministic, th
 3. `tfdoc import verify` compares claimed values with facts using the D6 comparison rules, requires every statement to be classified, and writes `.tfdoc/import/report.md` (match / mismatch / no-fact / unknown with source lines). Mismatches need `resolution: doc_wrong | terraform_wrong` in claims; `check` reports unresolved ones as human-assigned errors.
 The bundle, claims, and report are committed in the import PR so reviewers see provenance, and can be deleted after merge; documents never carry provenance.
 Scan uses the same comment attachment to store `note` on facts (fact-extraction); `check` warns when a note's number contradicts the value (document-validation).
+Decided during implementation: the import Skill writes imported chapters as `proposed`/`draft`; while `.tfdoc/import/claims.yaml` exists, `check` warns (human) when such a chapter is `accepted`, rather than failing, because a human accepting it after review is legitimate. Comments not attached to any attribute (for example above a nested block) are collected too, with file and line only. MCP tool names are `import_collect` and `import_verify` (tool names cannot contain spaces).
 Alternative: let the agent import directly without a claims file — rejected: values could be silently "corrected" to match Terraform, losing the evidence that the legacy document or the infrastructure was wrong.
 
 ### D19. Repository layout

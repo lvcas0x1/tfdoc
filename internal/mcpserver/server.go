@@ -89,7 +89,32 @@ func New(root, version string) *mcp.Server {
 		}
 		return nil, *res, nil
 	})
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "import_collect",
+		Description: "Split existing Markdown design documents and every Terraform comment into statements in .tfdoc/import/bundle.json. Same as `tfdoc import collect --format json`.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in ImportCollectInput) (*mcp.CallToolResult, app.ImportCollectResult, error) {
+		res, err := app.ImportCollect(root, in.From)
+		if err != nil {
+			return nil, app.ImportCollectResult{}, err
+		}
+		return nil, *res, nil
+	})
+	mcp.AddTool(s, &mcp.Tool{
+		Name:        "import_verify",
+		Description: "Compare .tfdoc/import/claims.yaml with the facts and write .tfdoc/import/report.md. Same as `tfdoc import verify --format json`.",
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, _ NoInput) (*mcp.CallToolResult, app.ImportVerifyResult, error) {
+		res, err := app.ImportVerify(root)
+		if err != nil {
+			return nil, app.ImportVerifyResult{}, err
+		}
+		return nil, *res, nil
+	})
 	return s
+}
+
+// ImportCollectInput are the arguments of the import_collect tool.
+type ImportCollectInput struct {
+	From []string `json:"from,omitempty" jsonschema:"Markdown files to import, relative to the repository root"`
 }
 
 // HistoryInput are the arguments of the history tool.

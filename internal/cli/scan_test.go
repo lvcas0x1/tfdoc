@@ -318,3 +318,40 @@ func TestDriftCommand(t *testing.T) {
 		t.Fatalf("unknown env: exit %d %s", code, errOut)
 	}
 }
+
+// Task 13.6: the commands in docs/import.md run as written on the fixture.
+func TestImportDocCommands(t *testing.T) {
+	doc, err := os.ReadFile(filepath.Join("..", "..", "docs", "import.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"tfdoc scan\n", "tfdoc import collect --from legacy/s3-design.md\n", "tfdoc import verify\n"} {
+		if !strings.Contains(string(doc), want) {
+			t.Fatalf("docs/import.md lacks %q", want)
+		}
+	}
+	repo := copyRepo(t)
+	for _, args := range [][]string{{"scan"}, {"import", "collect", "--from", "legacy/s3-design.md"}} {
+		if _, errOut, code := run(t, append(args, "--repo", repo)...); code != 0 {
+			t.Fatalf("tfdoc %v: exit %d %s", args, code, errOut)
+		}
+	}
+	// Classify everything as discarded so verify passes, then run it as written.
+	b, _ := os.ReadFile(filepath.Join(repo, ".tfdoc/import/bundle.json"))
+	var bundle struct{ Statements []struct{ ID string } }
+	if err := json.Unmarshal(b, &bundle); err != nil {
+		t.Fatal(err)
+	}
+	var sb strings.Builder
+	sb.WriteString("claims:\n")
+	for _, s := range bundle.Statements {
+		sb.WriteString("  - id: " + s.ID + "\n    disposition: discard\n    reason: test\n")
+	}
+	if err := os.WriteFile(filepath.Join(repo, ".tfdoc/import/claims.yaml"), []byte(sb.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out, errOut, code := run(t, "import", "verify", "--repo", repo)
+	if code != 0 || !strings.Contains(out, ".tfdoc/import/report.md") {
+		t.Fatalf("tfdoc import verify: exit %d\n%s%s", code, out, errOut)
+	}
+}

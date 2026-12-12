@@ -104,12 +104,12 @@
 
 ## 13. Import of existing documents
 
-- [ ] 13.1 Implement `tfdoc import collect` for Markdown (statements with stable IDs, file and line) and Terraform comments (attached to the attribute on the same line or the line below via `hclsyntax.LexConfig`); verify the existing-document and comment-above-attribute scenarios
-- [ ] 13.2 Define the claims file and import report formats (design D18) and implement `tfdoc import verify` (classification coverage, match/mismatch/no-fact/unknown, report); verify the unclassified, outdated-value, and value-not-in-Terraform scenarios
-- [ ] 13.3 Add unresolved-mismatch errors to `tfdoc check` and the initial `proposed`/`draft` status rule for imported chapters and ADRs; verify the unresolved-mismatch and imported-rationale scenarios
-- [ ] 13.4 Write the import Skill and render it for Claude Code and Codex, and add `import collect`/`import verify` to `tfdoc mcp`; verify both Skill files are generated and the MCP tools return the CLI's JSON
+- [x] 13.1 Implement `tfdoc import collect` for Markdown (statements with stable IDs, file and line) and Terraform comments (attached to the attribute on the same line or the line below via `hclsyntax.LexConfig`); verify the existing-document and comment-above-attribute scenarios
+- [x] 13.2 Define the claims file and import report formats (design D18) and implement `tfdoc import verify` (classification coverage, match/mismatch/no-fact/unknown, report); verify the unclassified, outdated-value, and value-not-in-Terraform scenarios
+- [x] 13.3 Add unresolved-mismatch errors to `tfdoc check` and the initial `proposed`/`draft` status rule for imported chapters and ADRs; verify the unresolved-mismatch and imported-rationale scenarios
+- [x] 13.4 Write the import Skill and render it for Claude Code and Codex, and add `import collect`/`import verify` to `tfdoc mcp`; verify both Skill files are generated and the MCP tools return the CLI's JSON
 - [ ] 13.5 Run an import end-to-end on a fixture legacy Markdown document with one outdated value and one rationale paragraph; verify facts files are unchanged by the import, the mismatch reaches the report, and the rationale lands in a `draft` chapter
-- [ ] 13.6 Document the import workflow in `docs/import.md`; verify its commands run as written on the fixture
+- [x] 13.6 Document the import workflow in `docs/import.md`; verify its commands run as written on the fixture
 
 ## 14. Integration checks
 
