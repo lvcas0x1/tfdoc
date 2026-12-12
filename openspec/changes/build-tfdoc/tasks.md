@@ -45,10 +45,10 @@
 
 ## 6. Agent integration
 
-- [ ] 6.1 Write the Skill source (procedure from the agent-integration spec, style.md usage, fact links, ADR drafting, draft-only chapters, check then lock) and render it to `.claude/skills/tfdoc/SKILL.md` and `.agents/skills/tfdoc/SKILL.md` with `name` and `description`; verify both files are generated and the frontmatter parses
-- [ ] 6.2 Implement `tfdoc hook claude-post-tool-use` reading `tool_input.file_path` and scanning only `.tf`/`.tfvars`; verify with recorded hook input JSON for both scenarios
-- [ ] 6.3 Implement `tfdoc hook claude-stop` emitting `{"decision":"block","reason":...}` for agent-assigned errors, with the stop counter reset on `stop_hook_active: false`; verify the stale-chapter, human-only-error, and fourth-attempt scenarios
-- [ ] 6.4 Verify the Codex `PostToolUse` and `Stop` hook input and blocking output formats in https://learn.chatgpt.com/docs/hooks, then implement the Codex adapter for the hook subcommands; verify with recorded Codex hook input
+- [x] 6.1 Write the Skill source (procedure from the agent-integration spec, style.md usage, fact links, ADR drafting, draft-only chapters, check then lock) and render it to `.claude/skills/tfdoc/SKILL.md` and `.agents/skills/tfdoc/SKILL.md` with `name` and `description`; verify both files are generated and the frontmatter parses
+- [x] 6.2 Implement `tfdoc hook claude-post-tool-use` reading `tool_input.file_path` and scanning only `.tf`/`.tfvars`; verify with recorded hook input JSON for both scenarios
+- [x] 6.3 Implement `tfdoc hook claude-stop` emitting `{"decision":"block","reason":...}` for agent-assigned errors, with the stop counter reset on `stop_hook_active: false`; verify the stale-chapter, human-only-error, and fourth-attempt scenarios
+- [x] 6.4 Verify the Codex `PostToolUse` and `Stop` hook input and blocking output formats in https://learn.chatgpt.com/docs/hooks, then implement the Codex adapter for the hook subcommands; verify with recorded Codex hook input
 - [ ] 6.5 Generate the `AGENTS.md` tfdoc section and a pre-commit hook running `tfdoc check`; verify the commit-with-stale-documents scenario in a temporary git repository
 - [ ] 6.6 Generate Claude Code permission deny rules and CODEOWNERS entries (design D9); verify in a Claude Code session that editing `.tfdoc/rules/multi_az.rego` and `.tfdoc/sla.yaml` is denied
 - [ ] 6.7 Implement `tfdoc mcp` with go-sdk v1.9.1 exposing scan, check, todo, lock, drift, history, and build; verify the todo-through-MCP scenario with an MCP client test
