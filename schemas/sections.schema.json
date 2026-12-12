@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "properties": {
+    "chapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "chapter ID used in fact IDs (tf:\u003cchapter\u003e.\u003cfact\u003e)",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "title": {
+            "type": "string",
+            "description": "heading text"
+          },
+          "derivable": {
+            "type": "boolean",
+            "description": "false when content cannot come from Terraform or the SLA catalog; such chapters start as draft"
+          },
+          "required_facts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "description": "fact names that the chapter must link when they exist"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "derivable"
+        ],
+        "additionalProperties": false
+      },
+      "description": "chapters in document order",
+      "minItems": 1
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sections.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tfdoc .tfdoc/schema/sections.yaml",
+  "required": [
+    "chapters"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,124 @@
+{
+  "type": "object",
+  "properties": {
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "service ID",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "published": {
+            "type": "boolean",
+            "description": "false when the service has no published SLA; defaults to true"
+          },
+          "source_url": {
+            "type": "string",
+            "description": "page that shows the service has no SLA (the AWS SLA index) when published is false",
+            "pattern": "^https://"
+          },
+          "select": {
+            "type": "string",
+            "description": "first (default) or all matching commitments",
+            "enum": [
+              "first",
+              "all"
+            ]
+          },
+          "commitments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "commitment name as published"
+                },
+                "uptime_percent": {
+                  "type": "number",
+                  "description": "committed monthly uptime percentage",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "when": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "fact": {
+                        "type": "string",
+                        "description": "fact ID (\u003cchapter\u003e.\u003cfact\u003e)",
+                        "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+                      },
+                      "op": {
+                        "type": "string",
+                        "description": "eq, ne, gt, gte, lt, lte, in, or exists",
+                        "enum": [
+                          "eq",
+                          "ne",
+                          "gt",
+                          "gte",
+                          "lt",
+                          "lte",
+                          "in",
+                          "exists"
+                        ]
+                      },
+                      "value": {
+                        "description": "value to compare; a list for in"
+                      }
+                    },
+                    "required": [
+                      "fact",
+                      "op"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "conditions over facts; all must hold"
+                },
+                "publisher": {
+                  "type": "string",
+                  "description": "publisher of the SLA, for example AWS or Red Hat"
+                },
+                "source_url": {
+                  "type": "string",
+                  "description": "SLA page URL",
+                  "pattern": "^https://"
+                },
+                "checked_last_updated": {
+                  "type": "string",
+                  "description": "Last Updated date of the SLA page when a human last reviewed it (YYYY-MM-DD)",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                }
+              },
+              "required": [
+                "name",
+                "uptime_percent",
+                "publisher",
+                "source_url",
+                "checked_last_updated"
+              ],
+              "additionalProperties": false
+            },
+            "description": "commitments in evaluation order"
+          }
+        },
+        "required": [
+          "service"
+        ],
+        "additionalProperties": false
+      },
+      "description": "SLA entries per service"
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tfdoc .tfdoc/sla.yaml",
+  "required": [
+    "services"
+  ],
+  "additionalProperties": false
+}

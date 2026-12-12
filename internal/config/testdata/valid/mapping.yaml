@@ -1,0 +1,23 @@
+resources:
+  - provider: hashicorp/aws
+    type: aws_s3_bucket_versioning
+    service: s3
+    attributes:
+      - path: versioning_configuration.status
+        chapter: backup_restore
+        fact: versioning_status
+        labels: {Enabled: 有効, Suspended: 停止}
+    ignore: [expected_bucket_owner]
+  - provider: terraform-redhat/rhcs
+    type: rhcs_cluster_rosa_hcp
+    service: rosa
+derived:
+  - service: aurora
+    chapter: availability
+    fact: az_count
+    op: distinct_count
+    of: availability.instance_az
+not_applicable:
+  - service: organizations
+    chapter: scalability
+    reason: 組織の構成管理であり、拡張性の設定を持たない

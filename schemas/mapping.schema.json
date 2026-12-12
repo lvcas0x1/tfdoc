@@ -1,0 +1,168 @@
+{
+  "type": "object",
+  "properties": {
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "description": "provider source, for example hashicorp/aws",
+            "pattern": "^[a-z0-9-]+/[a-z0-9-]+$"
+          },
+          "type": {
+            "type": "string",
+            "description": "resource type, for example aws_s3_bucket",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "service": {
+            "type": "string",
+            "description": "service the resource belongs to",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "attribute path; nested blocks are joined with dots"
+                },
+                "chapter": {
+                  "type": "string",
+                  "description": "chapter ID",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "fact": {
+                  "type": "string",
+                  "description": "fact name within the chapter",
+                  "pattern": "^[a-z][a-z0-9_]*$"
+                },
+                "unit": {
+                  "type": "string",
+                  "description": "unit shown after numeric values"
+                },
+                "labels": {
+                  "type": "object",
+                  "description": "display text per value for boolean and enumerated facts",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "path",
+                "chapter",
+                "fact"
+              ],
+              "additionalProperties": false
+            },
+            "description": "mapped attributes"
+          },
+          "ignore": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "attribute paths deliberately not documented"
+          }
+        },
+        "required": [
+          "provider",
+          "type",
+          "service"
+        ],
+        "additionalProperties": false
+      },
+      "description": "classification of resource attributes"
+    },
+    "derived": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "service ID",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "chapter": {
+            "type": "string",
+            "description": "chapter ID of the derived fact",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "fact": {
+            "type": "string",
+            "description": "name of the derived fact",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "op": {
+            "type": "string",
+            "description": "distinct_count, count, all, or any",
+            "enum": [
+              "distinct_count",
+              "count",
+              "all",
+              "any"
+            ]
+          },
+          "of": {
+            "type": "string",
+            "description": "fact ID (\u003cchapter\u003e.\u003cfact\u003e) the operation runs over",
+            "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+          },
+          "value": {
+            "description": "value compared by all and any"
+          }
+        },
+        "required": [
+          "service",
+          "chapter",
+          "fact",
+          "op",
+          "of"
+        ],
+        "additionalProperties": false
+      },
+      "description": "facts computed from other facts of the same service"
+    },
+    "not_applicable": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string",
+            "description": "service ID",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "chapter": {
+            "type": "string",
+            "description": "chapter ID",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "reason": {
+            "type": "string",
+            "description": "reason stated in the chapter body"
+          }
+        },
+        "required": [
+          "service",
+          "chapter",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "description": "chapters that do not apply to a service"
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tfdoc .tfdoc/mapping.yaml",
+  "required": [
+    "resources"
+  ],
+  "additionalProperties": false
+}

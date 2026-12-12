@@ -1,0 +1,4 @@
+env: prod
+service: s3
+chapters: {overview: accepted, service_selection: draft}
+declared: {rpo_minutes: 5}

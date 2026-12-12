@@ -1,0 +1,3 @@
+env: prod
+service: s3
+chapters: {security: {encryption: {value: true, status: unknown, origin: static, source: a.tf#L1}}}

@@ -1,0 +1,92 @@
+{
+  "type": "object",
+  "properties": {
+    "tfdoc_version": {
+      "type": "string",
+      "description": "tfdoc version that last wrote this file"
+    },
+    "environments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "environment name used in document paths",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "root": {
+            "type": "string",
+            "description": "Terraform root module directory, relative to the repository root"
+          },
+          "tfvars": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "tfvars files applied in order, relative to the repository root"
+          },
+          "plan_json": {
+            "type": "string",
+            "description": "optional plan JSON used to fill unknown facts"
+          }
+        },
+        "required": [
+          "name",
+          "root"
+        ],
+        "additionalProperties": false
+      },
+      "description": "environments, each documented separately under docs/services/\u003cenv\u003e/",
+      "minItems": 1
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "description": "services in scope; all mapped services when omitted"
+    },
+    "bare_value_allow": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "regular expressions for text exempt from the bare-value check"
+    },
+    "publish": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "github_pages or s3",
+          "enum": [
+            "github_pages",
+            "s3"
+          ]
+        },
+        "bucket": {
+          "type": "string",
+          "description": "S3 bucket name when target is s3"
+        },
+        "prefix": {
+          "type": "string",
+          "description": "S3 key prefix when target is s3"
+        }
+      },
+      "description": "where the viewer is published after merge",
+      "required": [
+        "target"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/config.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tfdoc .tfdoc/config.yaml",
+  "required": [
+    "environments"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,3 @@
+services:
+  - service: s3
+    commitments: [{name: x, uptime_percent: 120, publisher: AWS, source_url: https://aws.amazon.com/s3/sla/, checked_last_updated: "2025-01-01"}]

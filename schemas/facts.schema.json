@@ -1,0 +1,81 @@
+{
+  "type": "object",
+  "properties": {
+    "tfdoc_version": {
+      "type": "string",
+      "description": "tfdoc version that wrote this file"
+    },
+    "env": {
+      "type": "string",
+      "description": "environment name",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "service": {
+      "type": "string",
+      "description": "service ID",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "chapters": {
+      "type": "object",
+      "description": "facts per chapter ID and fact name",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "description": "resolved value; absent when status is unknown or the value is sensitive"
+            },
+            "status": {
+              "type": "string",
+              "description": "unknown when the value could not be resolved",
+              "enum": [
+                "unknown"
+              ]
+            },
+            "sensitive": {
+              "type": "boolean",
+              "description": "true when the value is sensitive and not stored"
+            },
+            "origin": {
+              "type": "string",
+              "description": "static, plan, derived, or sla_catalog",
+              "enum": [
+                "static",
+                "plan",
+                "derived",
+                "sla_catalog"
+              ]
+            },
+            "address": {
+              "type": "string",
+              "description": "resource address"
+            },
+            "source": {
+              "type": "string",
+              "description": "where the effective value is defined: \u003cpath\u003e#L\u003cn\u003e, or the SLA page URL"
+            },
+            "note": {
+              "type": "string",
+              "description": "Terraform comment attached to the attribute; never treated as the value"
+            }
+          },
+          "required": [
+            "origin",
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "$id": "https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/facts.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tfdoc docs/services/\u003cenv\u003e/\u003cservice\u003e.facts.yaml",
+  "required": [
+    "env",
+    "service",
+    "chapters"
+  ],
+  "additionalProperties": false
+}

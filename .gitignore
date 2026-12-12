@@ -1,0 +1,20 @@
+# Build output
+/bin/
+/dist/
+
+# Viewer build output embedded by internal/site (design D19)
+/internal/site/dist/
+
+# Viewer dependencies
+/viewer/node_modules/
+
+# Test and coverage output
+*.out
+/coverage/
+
+# macOS
+.DS_Store
+
+# Terraform working files in fixtures
+.terraform/
+.terraform.lock.hcl
