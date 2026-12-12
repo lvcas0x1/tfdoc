@@ -150,3 +150,33 @@ func TestScanReportsUnmappedAsJSON(t *testing.T) {
 		t.Fatalf("unmapped = %+v, want rule[0].bucket_key_enabled", res.Unmapped)
 	}
 }
+
+// Scenario: Lines inserted above a value. Link targets follow; text does not change.
+func TestScanFollowsMovedSources(t *testing.T) {
+	repo := copyFixture(t)
+	doc := filepath.Join(repo, "docs", "services", "prod", "s3.md")
+	if err := os.MkdirAll(filepath.Dir(doc), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const before = "旧バージョンは[90 日間](../../../envs/prod.tfvars#L8 \"tf:backup_restore.noncurrent_days__data\")保持する。\n"
+	if err := os.WriteFile(doc, []byte(before), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	tfvars := filepath.Join(repo, "envs", "prod.tfvars")
+	orig, _ := os.ReadFile(tfvars)
+	if err := os.WriteFile(tfvars, append([]byte("# a\n# b\n# c\n"), orig...), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out, errOut, code := run(t, "scan", "--repo", repo, "--env", "prod")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, errOut)
+	}
+	if !strings.Contains(out, "updated docs/services/prod/s3.md") {
+		t.Fatalf("output %q does not report the document", out)
+	}
+	got, _ := os.ReadFile(doc)
+	want := strings.Replace(before, "prod.tfvars#L8", "prod.tfvars#L11", 1)
+	if string(got) != want {
+		t.Fatalf("document = %q, want %q", got, want)
+	}
+}

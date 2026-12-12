@@ -90,8 +90,15 @@ func Scan(opts ScanOptions) (*ScanResult, error) {
 			return nil, err
 		}
 		out.Changed = append(out.Changed, changed...)
-		for name := range classified.Services {
+		for name, svc := range classified.Services {
 			out.Services[env.Name] = append(out.Services[env.Name], name)
+			doc, err := rewriteDocLinks(opts.RepoRoot, env.Name, name, svc.Chapters)
+			if err != nil {
+				return nil, err
+			}
+			if doc != "" {
+				out.Changed = append(out.Changed, doc)
+			}
 		}
 	}
 	if opts.Env != "" && !matched {
