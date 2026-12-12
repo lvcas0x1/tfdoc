@@ -2,9 +2,12 @@
 package cli
 
 import (
+	"fmt"
 	"io"
 
 	"github.com/spf13/cobra"
+
+	"github.com/lvcas0x1/tfdoc/internal/app"
 )
 
 // newRootCmd builds the root command. Subcommands are attached here.
@@ -18,6 +21,11 @@ func newRootCmd(stdout, stderr io.Writer) *cobra.Command {
 	root.SetOut(stdout)
 	root.SetErr(stderr)
 	root.PersistentFlags().String("repo", ".", "root directory of the Terraform repository")
+	root.PersistentPreRun = func(cmd *cobra.Command, _ []string) {
+		if w := app.VersionWarning(repoRoot(cmd), Version()); w != "" {
+			fmt.Fprintln(cmd.ErrOrStderr(), "warning:", w)
+		}
+	}
 	root.AddCommand(newVersionCmd(), newScanCmd(), newCheckCmd(), newLockCmd(), newTodoCmd(), newHookCmd(), newMCPCmd(), newDriftCmd(), newHistoryCmd(), newImportCmd())
 	return root
 }
