@@ -33,7 +33,7 @@ tfdoc scan
 tfdoc todo
 ```
 
-`tfdoc init` detects your environments (for example `envs/prod.tfvars` and `envs/stg.tfvars`) and writes the configuration, the agent skill and hooks, GitHub Actions workflows, and IAM policy templates without overwriting existing files. Follow the next steps it prints.
+`tfdoc init` detects your environments (for example `envs/prod.tfvars` and `envs/stg.tfvars`) and writes the configuration, the agent skill and hooks, and read-only IAM policy templates without overwriting existing files. tfdoc adds no CI: your agent runs the checks locally, and you review on GitHub with the GitHub CLI (`gh auth login`). Follow the next steps it prints.
 
 Then ask your agent (Claude Code or Codex) to "update the design documents". The tfdoc skill reads `tfdoc todo`, writes the listed chapters with fact links, and finishes with:
 
@@ -48,7 +48,7 @@ From then on, whenever the agent edits Terraform, the hooks run `tfdoc scan` and
 
 | Command | What it does |
 |---|---|
-| `tfdoc init` | Set up tfdoc in a repository (presets, skills, hooks, workflows, IAM templates) |
+| `tfdoc init` | Set up tfdoc in a repository (presets, skills, hooks, IAM templates) |
 | `tfdoc scan` | Extract facts from Terraform into `docs/services/<env>/<service>.facts.yaml` and update link targets |
 | `tfdoc check` | Verify documents against facts, the fixed chapters, and design principles (Rego rules) |
 | `tfdoc todo` | List the chapters to write or rewrite, with old and new values |

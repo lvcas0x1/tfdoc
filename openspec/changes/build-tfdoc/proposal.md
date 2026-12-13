@@ -8,12 +8,12 @@ Basic design documents for AWS infrastructure drift away from the Terraform code
 
 Premises:
 - The target AWS environment, new or existing, is built and managed with Terraform. Terraform code is the source of truth.
-- The Terraform code is managed in GitHub. CI, history, Issues, PR comments, CODEOWNERS, and the default publication target rely on GitHub.
-- Terraform state is stored in an S3 backend. This is what the least-privilege drift and plan roles are designed for.
+- The Terraform code is managed in GitHub. History, CODEOWNERS, and pull request review rely on GitHub; the user is logged in with the GitHub CLI (`gh`). tfdoc runs as an AI agent's tool and generates no CI.
+- Terraform state is stored in an S3 backend. This is what the least-privilege read-only policy for `terraform plan` is designed for.
 
 Out of scope:
 - AWS resources not managed by Terraform. They appear only as drift.
-- Source hosting other than GitHub (GitLab, Bitbucket, and so on) and CI systems other than GitHub Actions.
+- Source hosting other than GitHub (GitLab, Bitbucket, and so on) and CI workflows of any kind (GitHub Actions included): every check runs locally through the agent.
 - State backends other than S3.
 
 ## What Changes
@@ -28,8 +28,7 @@ Build tfdoc from scratch (greenfield) as one change covering the full roadmap:
 - Decision records (ADR) embedded at the end of the relevant chapter, drafted by the agent as `proposed` and accepted in PR review. Chapters that Terraform cannot determine (service selection, migration) are drafted only as `draft` and confirmed by a human.
 - SLA as a service specification: the SLA chapter states the published SLA commitments that apply to the deployed configuration (for example, Aurora's Multi-AZ vs Single-AZ commitment, or S3 commitments per storage class in use). A human-maintained SLA catalog (`.tfdoc/sla.yaml`) holds each service's commitments, their applicability conditions, the publisher (AWS, or Red Hat for ROSA), and the SLA page URL; scan selects the applicable commitments from the facts. Services with no published SLA are stated as such.
 - Agent integration: a Skill and hooks for Claude Code and Codex (scan after `.tf` edits, check before stopping), an `AGENTS.md` procedure, a git pre-commit check as a safety net, an MCP server (`tfdoc mcp`), and write protection for human-owned rule files.
-- CI integration: `tfdoc check` as a required PR check, a PR comment with the plan summary and updated documents, and site publication after merge.
-- Drift reporting: a scheduled, read-only `terraform plan -refresh-only` per environment converted to `drift.md` on a separate `status` branch, with sensitive values masked and an Issue opened for new drift.
+- Drift reporting: on request, the agent runs a read-only `terraform plan -refresh-only` per environment, and tfdoc converts it to a local `drift.md` with sensitive values masked.
 - Change history: PRs fetched from GitHub and mapped to the documents they changed (`history.md`).
 - A static viewer (dashboard) generated from the Markdown with three screens: service design document (links prose values to Terraform lines), change history, and drift; switchable between the Catppuccin Latte and Mocha color themes.
 - Import of existing Markdown design documents and Terraform comments: the CLI collects statements with their sources, an import Skill classifies and rewrites them into the fixed chapters, and the CLI verifies every imported value against the facts. Mismatches go to a human; imported content starts unapproved. Terraform comments are also kept as notes on facts at every scan.
@@ -45,8 +44,7 @@ Build tfdoc from scratch (greenfield) as one change covering the full roadmap:
 - `document-validation`: The `tfdoc check` guardrails and their pass/fail and warning behavior.
 - `doc-staleness`: Detecting which chapters are outdated after facts change, listing rewrite work (`tfdoc todo`), and recording validated state (`tfdoc lock`).
 - `agent-integration`: How AI agents are driven to update documents: Skill, hooks, AGENTS.md, pre-commit, MCP server, retry limit, and protection of human-owned files.
-- `ci-integration`: Pull request checks and comments, and publication after merge.
-- `drift-reporting`: Scheduled drift detection, conversion to Markdown, masking, the status branch, and Issue creation.
+- `drift-reporting`: Agent-run drift checks, conversion to Markdown, masking, and local status output.
 - `change-history`: Mapping GitHub pull requests to the documents and Terraform files they changed.
 - `doc-viewer`: The generated static site, its three screens, and its color themes.
 - `doc-import`: Collecting existing Markdown documents and Terraform comments, AI classification into chapters, verification of imported values, and human resolution of mismatches.
@@ -61,6 +59,6 @@ None. The project has no existing specs.
 ## Impact
 
 - New Go module and repository layout for the CLI, a TypeScript viewer bundled into the binary, release configuration, and test fixtures (sample Terraform repositories).
-- Target repositories gain `docs/`, `.tfdoc/`, `.claude/` (skill, hooks, permissions), `AGENTS.md`, a pre-commit hook, `CODEOWNERS` entries, and GitHub Actions workflows.
-- External dependencies: Terraform CLI (for optional plan and drift), GitHub API (history, Issues, PR comments), AWS via GitHub Actions OIDC with a read-only role (drift only).
+- Target repositories gain `docs/`, `.tfdoc/`, `.claude/` (skill, hooks, permissions), `AGENTS.md`, a pre-commit hook, and `CODEOWNERS` entries.
+- External dependencies: Terraform CLI (for optional plan and drift), GitHub API through the GitHub CLI's login (history), AWS with the user's read-only credentials (plan and drift only).
 - Generated document headings and prose default to Japanese; chapter titles come from `sections.yaml` and can be changed.

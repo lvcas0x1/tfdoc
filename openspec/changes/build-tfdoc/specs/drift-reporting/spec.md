@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Detects differences between Terraform state and the real AWS environment on a schedule and records them as Markdown without polluting the main branch history.
+Detects differences between Terraform state and the real AWS environment when the agent runs a read-only refresh-only plan locally, and records them as Markdown outside the default branch history.
 
 ## ADDED Requirements
 
@@ -31,23 +31,16 @@ Each drifted attribute that is mapped to a fact SHALL be shown with the service,
 - **WHEN** `backup_retention_period` drifted
 - **THEN** the drift entry links to the backup chapter of the Aurora document
 
-### Requirement: Scheduled read-only workflow
-The generated drift workflow SHALL run daily at a configured time, assume a read-only IAM role through OIDC per environment, produce the refresh-only plan without acquiring the state lock, and run `tfdoc drift`.
+### Requirement: Agent-run read-only drift check
+The tfdoc Skill SHALL instruct the agent, when the user asks for a drift check, to produce a refresh-only plan per environment with the user's read-only credentials (`terraform plan -refresh-only -lock=false -out`, then `terraform show -json`), run `tfdoc drift`, delete the plan files, and report drifted facts with their chapters to the user. tfdoc itself SHALL NOT run Terraform.
 
-#### Scenario: Daily run
-- **WHEN** the scheduled time arrives
-- **THEN** the workflow produces drift.md for every configured environment
+#### Scenario: User asks for a drift check
+- **WHEN** the user asks the agent to check prod for drift
+- **THEN** the agent produces the plan JSON, runs `tfdoc drift --env prod`, deletes the plan files, and reports each drifted fact with its chapter
 
-### Requirement: Status branch
-The drift workflow SHALL commit drift results to a dedicated `status` branch and SHALL NOT commit to the default branch.
+### Requirement: Status output stays local
+`tfdoc drift` and `tfdoc history` SHALL write under `docs/status/`, which `tfdoc init` adds to `.gitignore`, so their results never change the default branch history.
 
-#### Scenario: Drift committed
-- **WHEN** the drift run finishes
-- **THEN** the default branch history is unchanged and the `status` branch has the new results
-
-### Requirement: Issue for new drift
-The drift workflow SHALL open an Issue when drift appears that was not in the previous result, and SHALL NOT open a duplicate Issue for drift that is already reported.
-
-#### Scenario: Same drift two days in a row
-- **WHEN** the same drift is found on consecutive days
-- **THEN** only one Issue exists for it
+#### Scenario: Drift written
+- **WHEN** the drift check finishes
+- **THEN** `docs/status/prod/drift.md` is updated and `git status` shows no change

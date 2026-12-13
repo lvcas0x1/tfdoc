@@ -74,11 +74,7 @@ func (c *Config) validate() error {
 	for i, e := range c.Environments {
 		names[i] = e.Name
 	}
-	errs := []error{duplicate("environment name", names)}
-	if c.Publish != nil && c.Publish.Target == "s3" && c.Publish.Bucket == "" {
-		errs = append(errs, errors.New("publish.bucket is required when publish.target is s3"))
-	}
-	return errors.Join(errs...)
+	return duplicate("environment name", names)
 }
 
 func (s *Sections) validate() error {

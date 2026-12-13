@@ -23,6 +23,7 @@ type HistoryOptions struct {
 	Full       bool   // rebuild from all merged pull requests
 	Endpoint   string // GraphQL endpoint; defaults to GitHub's
 	Getenv     func(string) string
+	GHToken    func() string // token of the logged-in GitHub CLI; defaults to `gh auth token`
 }
 
 // HistoryResult reports the pull requests added to the history.
@@ -50,7 +51,14 @@ func History(ctx context.Context, opts HistoryOptions) (*HistoryResult, error) {
 		}
 	}
 	if token == "" {
-		return nil, fmt.Errorf("no GitHub token: set %s (or %s) to a token that can read pull requests", TokenEnv[0], TokenEnv[1])
+		ghToken := opts.GHToken
+		if ghToken == nil {
+			ghToken = ghAuthToken
+		}
+		token = ghToken()
+	}
+	if token == "" {
+		return nil, fmt.Errorf("no GitHub token: run `gh auth login`, or set %s (or %s) to a token that can read pull requests", TokenEnv[0], TokenEnv[1])
 	}
 	p, err := LoadProject(opts.RepoRoot, true)
 	if err != nil {
@@ -112,4 +120,17 @@ func githubRepo(root, flag string, getenv func(string) string) (string, string, 
 		return "", "", errors.New("cannot tell the GitHub repository: pass --github-repo owner/name or set GITHUB_REPOSITORY")
 	}
 	return owner, name, nil
+}
+
+// ghAuthToken returns the token of the logged-in GitHub CLI, or "" when gh
+// is not installed or not logged in (https://cli.github.com/manual/gh_auth_token).
+func ghAuthToken() string {
+	if _, err := exec.LookPath("gh"); err != nil {
+		return ""
+	}
+	out, err := exec.Command("gh", "auth", "token").Output()
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(out))
 }

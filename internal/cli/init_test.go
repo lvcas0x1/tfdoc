@@ -68,6 +68,13 @@ func TestInitDetectsEnvironmentsAndWritesFiles(t *testing.T) {
 			t.Errorf("missing %s", f)
 		}
 	}
+	// No CI workflows: checks run locally through the agent (project-scaffolding spec).
+	if _, err := os.Stat(filepath.Join(repo, ".github", "workflows")); !os.IsNotExist(err) {
+		t.Error("init generated .github/workflows")
+	}
+	if gi, _ := os.ReadFile(filepath.Join(repo, ".gitignore")); !strings.Contains(string(gi), "docs/status/") {
+		t.Error(".gitignore does not ignore docs/status/")
+	}
 	if !strings.Contains(out, "Next steps:") {
 		t.Fatalf("output lacks next steps:\n%s", out)
 	}

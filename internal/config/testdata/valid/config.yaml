@@ -6,6 +6,3 @@ environments:
     root: envs/stg
     tfvars: [envs/stg.tfvars]
 bare_value_allow: ['\b20[0-9]{2}年']
-publish:
-  target: s3
-  bucket: example-tfdoc-site

@@ -54,32 +54,6 @@
         "type": "string"
       },
       "description": "regular expressions for text exempt from the bare-value check"
-    },
-    "publish": {
-      "type": "object",
-      "properties": {
-        "target": {
-          "type": "string",
-          "description": "github_pages or s3",
-          "enum": [
-            "github_pages",
-            "s3"
-          ]
-        },
-        "bucket": {
-          "type": "string",
-          "description": "S3 bucket name when target is s3"
-        },
-        "prefix": {
-          "type": "string",
-          "description": "S3 key prefix when target is s3"
-        }
-      },
-      "description": "where the viewer is published after merge",
-      "required": [
-        "target"
-      ],
-      "additionalProperties": false
     }
   },
   "$id": "https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/config.schema.json",

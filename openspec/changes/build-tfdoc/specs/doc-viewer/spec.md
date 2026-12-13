@@ -53,7 +53,7 @@ The viewer SHALL show the change history with links from each pull request to th
 - **THEN** the viewer opens that chapter
 
 ### Requirement: Drift screen
-The viewer SHALL show the latest drift results per environment from the `status` branch, with links to the affected chapters.
+The viewer SHALL show the latest drift results per environment from `docs/status/`, with links to the affected chapters.
 
 #### Scenario: Drifted fact
 - **WHEN** drift exists for a mapped fact

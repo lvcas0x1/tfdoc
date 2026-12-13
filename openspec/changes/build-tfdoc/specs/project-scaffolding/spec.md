@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Sets up tfdoc in an existing Terraform repository with one command, generating configuration, agent integration, and CI workflows.
+Sets up tfdoc in an existing Terraform repository with one command, generating configuration and agent integration. tfdoc generates no CI workflows: the agent runs every check locally, and the user reviews results on GitHub through the `gh` CLI they are logged in to.
 
 ## ADDED Requirements
 
@@ -13,8 +13,8 @@ Sets up tfdoc in an existing Terraform repository with one command, generating c
 - **WHEN** `tfdoc init --preset aurora` runs in a repository with `envs/prod.tfvars` and `envs/stg.tfvars`
 - **THEN** config.yaml declares environments `prod` and `stg` with those tfvars files
 
-### Requirement: Generate agent and CI integration
-`tfdoc init` SHALL generate the Claude Code Skill, hooks, and permission settings, the Codex Skill, hooks, and `AGENTS.md` section, a pre-commit hook, `CODEOWNERS` entries, and the GitHub Actions workflows for PR checks, publication, and drift.
+### Requirement: Generate agent integration
+`tfdoc init` SHALL generate the Claude Code Skill, hooks, and permission settings, the Codex Skill, hooks, and `AGENTS.md` section, a pre-commit hook, and `CODEOWNERS` entries. It SHALL NOT generate CI workflows.
 
 #### Scenario: Files generated
 - **WHEN** `tfdoc init` completes
@@ -28,7 +28,7 @@ Sets up tfdoc in an existing Terraform repository with one command, generating c
 - **THEN** init appends a tfdoc section and leaves the other content unchanged
 
 ### Requirement: Manual setup steps are listed
-`tfdoc init` SHALL print the steps it cannot perform, including creating the OIDC IAM roles with their least-privilege policies, making the check required on the default branch, and enabling code owner review.
+`tfdoc init` SHALL print the steps it cannot perform, including attaching the least-privilege read-only IAM policies to the identity the agent uses for `terraform plan`, and enabling code owner review on the default branch.
 
 #### Scenario: After init
 - **WHEN** init completes

@@ -5,8 +5,8 @@
 - [x] 1.1 Create the Go module `github.com/lvcas0x1/tfdoc` (Go 1.27) with the repository layout in design D19 (including `.gitignore` for `internal/site/dist/`) with cobra v1.10.2, a `tfdoc version` command, and `make test`/`make lint`, and add the MIT `LICENSE`; verify `go build ./...` and `tfdoc version` succeed and the top-level directories match D19
 - [x] 1.2 Add test fixtures: a sample Terraform repository with S3 resources (the MVP service: versioning, encryption, lifecycle, replication, public access block), `envs/prod.tfvars` and `envs/stg.tfvars`, a local module, a data-source reference, and `count`/`for_each`; verify `terraform validate` passes on the fixture with Terraform v1.17.3
 - [x] 1.3 Push a test Markdown file to a GitHub repository with a relative link `../x.tf#L14 "tf:a.b"` and record whether github.com highlights the line and keeps the title; verify the result is written to design.md Risks with the observed behavior
-- [x] 1.4 Add a CI workflow for the tfdoc repository that runs build, tests, and lint on pull requests; verify it passes on an empty PR
-- [x] 1.5 Add a Go dependency license check (`make licenses`, google/go-licenses v2.0.1) to CI that allows only MIT, Apache-2.0, BSD, ISC, and MPL-2.0 (unmodified); verify it passes on the module and fails when the allow list excludes a license in use (npm dependencies are checked from task 10.3, when the viewer adds them)
+- [x] 1.4 Add a CI workflow for the tfdoc repository that runs build, tests, and lint on pull requests; verify it passes on an empty PR (replaced on 2026-12-13 by the local `make ci`; GitHub Actions removed)
+- [x] 1.5 Add a Go dependency license check (`make licenses`, google/go-licenses v2.0.1) to CI (now `make ci`) that allows only MIT, Apache-2.0, BSD, ISC, and MPL-2.0 (unmodified); verify it passes on the module and fails when the allow list excludes a license in use (npm dependencies are checked from task 10.3, when the viewer adds them)
 
 ## 2. Configuration and schemas
 
@@ -71,30 +71,30 @@
 ## 8. Drift (`tfdoc drift`)
 
 - [x] 8.1 Convert `resource_drift` from a refresh-only plan JSON to `docs/status/<env>/drift.md` with fact/chapter links and masking of `before_sensitive`/`after_sensitive` values, and expose it as the `drift` MCP tool; verify the changed-attribute, no-drift, sensitive, and mapped-attribute scenarios with fixture plans
-- [x] 8.2 Emit drift fingerprints (`env|address|attribute`) in JSON for issue deduplication; verify identical input yields identical fingerprints
+- [x] 8.2 Emit drift fingerprints (`env|address|attribute`) in JSON to compare runs; verify identical input yields identical fingerprints
 
 ## 9. Change history (`tfdoc history`)
 
-- [x] 9.1 Fetch merged PRs with files, labels, and check results through the GitHub GraphQL API using a token from the environment; verify with recorded API responses and the no-token scenario
+- [x] 9.1 Fetch merged PRs with files, labels, and check results through the GitHub GraphQL API using a token from the environment or the logged-in GitHub CLI (`gh auth token`); verify with recorded API responses and the logged-in-with-gh and no-token scenarios
 - [x] 9.2 Map changed files to Terraform files, document chapters, and ADR changes, and write `docs/status/history.md` incrementally, and expose it as the `history` MCP tool; verify the PR-changed-chapter, ADR-accepted, and second-run scenarios
 
 ## 10. Viewer (`tfdoc build`)
 
 - [x] 10.1 Create a Figma design file with mockups of the three screens (service document with the prose-to-code connection and environment switch, history, drift) in both Catppuccin Latte and Mocha, using the palette as Figma variables and realistic content from the S3 fixture; verify every doc-viewer scenario is visible in at least one frame
 - [ ] 10.2 Review the Figma mockups with the user and record the approved file URL and frame links in `docs/dashboard-design.md`; verify the user has approved the mockups before any of 10.3 to 10.7 starts
-- [ ] 10.3 Create the viewer project (Vite 8.4.2, @vitejs/plugin-react 6.3.1, React 19.3.1, TypeScript 7.0.2, React Router 8.5.4 with `createHashRouter`, CSS Modules, Vitest 5.1.2 and Testing Library 16.3.3; design D12) and embed its build output via `go:embed`, and extend `make licenses` and CI to check npm dependency licenses against the same allow list; verify `tfdoc build --out site/` produces a site that loads from a static file server and the npm license check fails when the allow list excludes a license in use
+- [ ] 10.3 Create the viewer project (Vite 8.4.2, @vitejs/plugin-react 6.3.1, React 19.3.1, TypeScript 7.0.2, React Router 8.5.4 with `createHashRouter`, CSS Modules, Vitest 5.1.2 and Testing Library 16.3.3; design D12) and embed its build output via `go:embed`, and extend `make licenses` and `make ci` to check npm dependency licenses against the same allow list; verify `tfdoc build --out site/` produces a site that loads from a static file server and the npm license check fails when the allow list excludes a license in use
 - [ ] 10.4 Generate the data bundle (document AST, facts, source excerpts, history, drift); verify a golden test of the bundle for the fixture
 - [ ] 10.5 Implement the service document screen with the prose-to-code connection, environment switching with difference highlighting, and status indicators; verify with component tests for each doc-viewer scenario
 - [ ] 10.6 Implement the history and drift screens with links to chapters, and expose `tfdoc build` as the `build` MCP tool; verify with component tests for the navigation and drift scenarios
 - [ ] 10.7 Implement the Catppuccin Latte and Mocha themes (CSS custom properties generated from `@catppuccin/palette` 1.8.0, `data-theme` switch, `prefers-color-scheme` default, `localStorage` persistence) and Shiki 4.6.1 dual-theme highlighting with the `terraform` grammar; verify the switch-to-Mocha and dark-mode-first-visit scenarios and that code excerpts change theme without re-highlighting
 
-## 11. `tfdoc init` and CI workflows
+## 11. `tfdoc init` and local operation
 
 - [x] 11.1 Implement `tfdoc init` (config detection, presets, schema, rules, style.md, docs/) without overwriting existing files and with marked sections for shared files; verify the detected-environments and existing-AGENTS.md scenarios
-- [ ] 11.2 Generate the PR workflow (OIDC with configure-aws-credentials@v6, `id-token: write`, `contents: read`, scan diff check, check, optional plan, single updated comment); verify with actionlint and a run in a test repository
-- [ ] 11.3 Generate the post-merge workflow (history → status branch, build, GitHub Pages or S3); verify with a merge in a test repository
-- [ ] 11.4 Generate the drift workflow (`plan -refresh-only -lock=false -out`, `show -json`, `tfdoc drift`, status-branch commit, deduplicated issues, plan file deletion); verify with actionlint and two runs in a test repository producing one issue
-- [ ] 11.5 Print the manual steps with least-privilege IAM policy and trust policy documents (design D14) and the branch-protection/code-owner settings; verify the policies pass IAM Access Analyzer policy validation without errors
+- [x] 11.2 Remove CI workflow generation (decided 2026-12-13: tfdoc runs as an agent tool; checks run locally and review happens through the GitHub CLI): init generates no `.github/workflows`, adds `docs/status/` to `.gitignore`, and drops the GitHub OIDC trust policies and the `publish` config; verify init writes no workflows and ignores `docs/status/`
+- [x] 11.3 Add the pull-request and drift-check procedures to the tfdoc Skill (check before `gh pr create`, PR body contents, read-only refresh-only plan, `tfdoc drift`, plan file deletion); verify the Skill test covers both procedures
+- [x] 11.4 Let `tfdoc history` fall back to `gh auth token` when no token is set; verify the logged-in-with-gh and no-token scenarios
+- [ ] 11.5 Print the manual steps with the least-privilege read-only IAM policy documents (design D14) and the code-owner setting; verify the policies pass IAM Access Analyzer policy validation without errors
 
 ## 12. Distribution
 
@@ -113,5 +113,5 @@
 
 ## 14. Integration checks
 
-- [ ] 14.1 Run a full scenario on a test repository: init → initial documents → Terraform change PR → required check → merge → site publish → drift run with an injected console change; verify each step's observable result matches the specs
+- [ ] 14.1 Run a full local scenario with an agent on a test repository: init → initial documents → Terraform change → hooks and check → PR with `gh pr create` → merge → `tfdoc history` and `tfdoc build` → drift check from a plan JSON with injected drift; verify each step's observable result matches the specs
 - [ ] 14.2 Run `openspec validate build-tfdoc --strict`; verify it passes

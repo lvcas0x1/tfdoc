@@ -11,25 +11,6 @@ import (
 	"github.com/lvcas0x1/tfdoc/internal/terraform"
 )
 
-func TestTrustPolicyIsExactAndScoped(t *testing.T) {
-	files, _ := IAMFiles(IAMInput{Owner: "example", Repo: "infra", DefaultBranch: "main"})
-	s := strings.Join(strings.Fields(string(files[".tfdoc/iam/plan-role-trust.json"])), "")
-	for _, want := range []string{
-		`"Action":"sts:AssumeRoleWithWebIdentity"`,
-		`"token.actions.githubusercontent.com:aud":"sts.amazonaws.com"`,
-		`"repo:example/infra:pull_request"`,
-		`"repo:example@<GITHUB_OWNER_ID>/infra@<GITHUB_REPO_ID>:pull_request"`,
-		`oidc-provider/token.actions.githubusercontent.com`,
-	} {
-		if !strings.Contains(s, want) {
-			t.Errorf("trust policy lacks %s: %s", want, s)
-		}
-	}
-	if strings.Contains(s, "*") || strings.Contains(s, "StringLike") {
-		t.Fatalf("trust policy must not use wildcards: %s", s)
-	}
-}
-
 func TestStateReadPolicyIsLeastPrivilege(t *testing.T) {
 	b, _ := json.Marshal(StateReadPolicy(IAMInput{StateBucket: "tfstate-example", StateKeys: []string{"infra/prod.tfstate"}, StateKMSKeyID: "arn:aws:kms:ap-northeast-1:111122223333:key/abc"}))
 	s := string(b)
@@ -65,11 +46,11 @@ func TestFindS3Backend(t *testing.T) {
 }
 
 func TestIAMFilesAreValidJSON(t *testing.T) {
-	files, err := IAMFiles(IAMInput{Owner: "o", Repo: "r", DefaultBranch: "main"})
+	files, err := IAMFiles(IAMInput{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(files) != 3 {
+	if len(files) != 1 {
 		t.Fatalf("files = %d", len(files))
 	}
 	for p, b := range files {
@@ -78,8 +59,10 @@ func TestIAMFilesAreValidJSON(t *testing.T) {
 			t.Fatalf("%s: %v", p, err)
 		}
 	}
-	if !strings.Contains(string(files[".tfdoc/iam/drift-role-trust.json"]), "repo:o/r:ref:refs/heads/main") {
-		t.Fatal("drift role is not scoped to the default branch")
+	for p := range files {
+		if strings.Contains(p, "trust") {
+			t.Fatalf("no GitHub OIDC trust policy is generated: %s", p)
+		}
 	}
 }
 
@@ -104,7 +87,7 @@ func TestPresetActions(t *testing.T) {
 			t.Errorf("%s accepted", bad)
 		}
 	}
-	files, _ := IAMFiles(IAMInput{Owner: "o", Repo: "r", DefaultBranch: "main", ProviderActions: got})
+	files, _ := IAMFiles(IAMInput{ProviderActions: got})
 	var p struct{ Statement []struct{ Action []string } }
 	if err := json.Unmarshal(files[".tfdoc/iam/provider-read.json"], &p); err != nil || len(p.Statement[0].Action) != 3 {
 		t.Fatalf("provider-read.json = %s (%v)", files[".tfdoc/iam/provider-read.json"], err)

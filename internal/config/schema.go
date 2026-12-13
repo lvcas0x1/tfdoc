@@ -158,7 +158,6 @@ func refine(k Kind, s *jsonschema.Schema) error {
 			{path: p("environments"), minItem: &one},
 			{path: p("environments", "[]", "name"), pattern: envPattern},
 			{path: p("services", "[]"), pattern: idPattern},
-			{path: p("publish", "target"), enum: []any{"github_pages", "s3"}},
 		}
 	case KindSections:
 		rs = []refinement{

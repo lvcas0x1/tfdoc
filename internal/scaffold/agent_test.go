@@ -77,7 +77,7 @@ func TestWriteSkillsKeepsExistingFiles(t *testing.T) {
 }
 
 func TestSkillMentionsEveryCommandItUses(t *testing.T) {
-	for _, s := range []string{"tfdoc scan", "tfdoc todo", "tfdoc check", "tfdoc lock", "### 決定事項", "status: proposed", ".tfdoc/style.md"} {
+	for _, s := range []string{"tfdoc scan", "tfdoc todo", "tfdoc check", "tfdoc lock", "### 決定事項", "status: proposed", ".tfdoc/style.md", "gh pr create", "terraform plan -refresh-only -lock=false", "tfdoc drift --env", "Delete `plan.bin`"} {
 		if !strings.Contains(agent.Skill, s) {
 			t.Errorf("skill does not mention %q", s)
 		}

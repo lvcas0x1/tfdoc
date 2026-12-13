@@ -1,5 +1,5 @@
 // Package scaffold writes the files that tfdoc installs into a Terraform
-// repository (agent integration, configuration, workflows).
+// repository (agent integration, configuration, IAM policy documents).
 package scaffold
 
 import (

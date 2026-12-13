@@ -9,7 +9,6 @@ type Config struct {
 	Environments   []Environment `json:"environments" jsonschema:"environments, each documented separately under docs/services/<env>/"`
 	Services       []string      `json:"services,omitempty" jsonschema:"services in scope; all mapped services when omitted"`
 	BareValueAllow []string      `json:"bare_value_allow,omitempty" jsonschema:"regular expressions for text exempt from the bare-value check"`
-	Publish        *Publish      `json:"publish,omitempty" jsonschema:"where the viewer is published after merge"`
 }
 
 // Environment is one Terraform environment.
@@ -18,13 +17,6 @@ type Environment struct {
 	Root     string   `json:"root" jsonschema:"Terraform root module directory, relative to the repository root"`
 	Tfvars   []string `json:"tfvars,omitempty" jsonschema:"tfvars files applied in order, relative to the repository root"`
 	PlanJSON string   `json:"plan_json,omitempty" jsonschema:"optional plan JSON used to fill unknown facts"`
-}
-
-// Publish is the publication target of the viewer.
-type Publish struct {
-	Target string `json:"target" jsonschema:"github_pages or s3"`
-	Bucket string `json:"bucket,omitempty" jsonschema:"S3 bucket name when target is s3"`
-	Prefix string `json:"prefix,omitempty" jsonschema:"S3 key prefix when target is s3"`
 }
 
 // Sections is .tfdoc/schema/sections.yaml.
