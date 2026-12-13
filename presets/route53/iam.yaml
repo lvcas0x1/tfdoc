@@ -1,0 +1,16 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: provider v6.75.0 Read functions in
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/route53/zone.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/route53/record.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/route53/health_check.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/route53/tags_gen.go
+# (tags of zones and health checks are read with ListTagsForResource);
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonroute53.html.
+actions:
+  # aws_route53_zone (zone, name servers) and aws_route53_record
+  - route53:GetHostedZone
+  - route53:ListResourceRecordSets
+  # aws_route53_health_check
+  - route53:GetHealthCheck
+  # tags of zones and health checks
+  - route53:ListTagsForResource

@@ -1,0 +1,18 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/wafv2/web_acl.go (GetWebACL);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/wafv2/ip_set.go (GetIPSet);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/wafv2/web_acl_association.go (GetWebACLForResource);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/wafv2/web_acl_logging_configuration.go (GetLoggingConfiguration);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/wafv2/tags_gen.go (ListTagsForResource);
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_awswafv2.html;
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_elb-v2.html
+# elasticloadbalancing:GetLoadBalancerWebACL is listed as a dependent action of
+# wafv2:GetWebACLForResource for Application Load Balancers. For AppSync targets,
+# add appsync:GetWebACLForResource (also a listed dependent action).
+actions:
+  - wafv2:GetWebACL
+  - wafv2:GetIPSet
+  - wafv2:GetWebACLForResource
+  - wafv2:GetLoggingConfiguration
+  - wafv2:ListTagsForResource
+  - elasticloadbalancing:GetLoadBalancerWebACL

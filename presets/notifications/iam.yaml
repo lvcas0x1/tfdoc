@@ -1,0 +1,18 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/notifications/notification_hub.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/notifications/notification_configuration.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/notifications/event_rule.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/notifications/channel_association.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/notifications/tags_gen.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/notificationscontacts/email_contact.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/notificationscontacts/tags_gen.go;
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_notifications.html,
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_notificationscontacts.html
+actions:
+  - notifications-contacts:GetEmailContact
+  - notifications-contacts:ListTagsForResource
+  - notifications:GetEventRule
+  - notifications:GetNotificationConfiguration
+  - notifications:ListChannels
+  - notifications:ListNotificationHubs
+  - notifications:ListTagsForResource

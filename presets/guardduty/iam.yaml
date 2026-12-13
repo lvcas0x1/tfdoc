@@ -1,0 +1,11 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/guardduty/detector.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/guardduty/detector_feature.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/guardduty/publishing_destination.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/provider/sdkv2/tags_interceptor.go;
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_guardduty.html
+# Detector and publishing destination reads take tags from GetDetector / DescribePublishingDestination
+# (setTagsOut), so the tag interceptor does not call ListTagsForResource.
+actions:
+  - guardduty:DescribePublishingDestination
+  - guardduty:GetDetector

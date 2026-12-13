@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS Directory Service (AWS Managed Microsoft AD, AD Connector, Simple AD).
+# Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attribute paths verified against hashicorp/aws v6.75.0 docs:
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/directory_service_directory
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/directory_service_region
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/directory_service_log_subscription
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/directory_service_conditional_forwarder
+required_facts:
+  - {service: directoryservice, chapter: overview, facts: [directory_type]}
+  - {service: directoryservice, chapter: availability, facts: [domain_controllers]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_directory_service_directory
+    service: directoryservice
+    attributes:
+      - {path: name, chapter: overview, fact: directory_name}
+      - {path: short_name, chapter: overview, fact: short_name}
+      - {path: description, chapter: overview, fact: directory_description}
+      - {path: type, chapter: overview, fact: directory_type}
+      - {path: edition, chapter: overview, fact: edition}
+      - {path: size, chapter: performance, fact: directory_size}
+      - {path: desired_number_of_domain_controllers, chapter: availability, fact: domain_controllers, unit: 台}
+      - {path: vpc_settings.vpc_id, chapter: availability, fact: vpc}
+      - {path: vpc_settings.subnet_ids, chapter: availability, fact: subnets}
+      - {path: connect_settings.vpc_id, chapter: availability, fact: connector_vpc}
+      - {path: connect_settings.subnet_ids, chapter: availability, fact: connector_subnets}
+      - {path: connect_settings.customer_dns_ips, chapter: overview, fact: connector_dns_ips}
+      - {path: connect_settings.customer_username, chapter: security, fact: connector_username}
+      - {path: alias, chapter: overview, fact: alias}
+      - path: enable_sso
+        chapter: security
+        fact: sso_enabled
+        labels: {"true": 有効, "false": 無効}
+      - path: enable_directory_data_access
+        chapter: security
+        fact: directory_data_access
+        labels: {"true": 有効, "false": 無効}
+    # password is a secret: never documented.
+    ignore: [password, tags]
+
+  - provider: hashicorp/aws
+    type: aws_directory_service_region
+    service: directoryservice
+    attributes:
+      - {path: region_name, chapter: availability, fact: replica_region}
+      - {path: desired_number_of_domain_controllers, chapter: availability, fact: replica_domain_controllers, unit: 台}
+      - {path: vpc_settings.vpc_id, chapter: availability, fact: replica_vpc}
+      - {path: vpc_settings.subnet_ids, chapter: availability, fact: replica_subnets}
+    ignore: [directory_id, tags]
+
+  - provider: hashicorp/aws
+    type: aws_directory_service_log_subscription
+    service: directoryservice
+    attributes:
+      - {path: log_group_name, chapter: security, fact: log_group}
+    ignore: [directory_id]
+
+  - provider: hashicorp/aws
+    type: aws_directory_service_conditional_forwarder
+    service: directoryservice
+    attributes:
+      - {path: remote_domain_name, chapter: overview, fact: forwarder_domain}
+      - {path: dns_ips, chapter: overview, fact: forwarder_dns_ips}
+    ignore: [directory_id]

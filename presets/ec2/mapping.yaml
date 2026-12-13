@@ -1,0 +1,169 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Amazon EC2 (instances, launch templates, EBS volumes, Auto Scaling).
+# Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attribute paths verified against hashicorp/aws v6.75.0 docs:
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/launch_template
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ebs_volume
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/volume_attachment
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/autoscaling_group
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/autoscaling_policy
+# Subnets, security groups, and instance profiles belong to the vpc,
+# securitygroup, and iam presets; here they are referenced by ID or name only.
+required_facts:
+  - {service: ec2, chapter: availability, facts: [instance_az_count]}
+  - {service: ec2, chapter: security, facts: [lt_http_tokens]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_launch_template
+    service: ec2
+    attributes:
+      - {path: name, chapter: overview, fact: launch_template_name}
+      - {path: image_id, chapter: overview, fact: lt_image_id}
+      - {path: instance_type, chapter: performance, fact: lt_instance_type}
+      - path: ebs_optimized
+        chapter: performance
+        fact: lt_ebs_optimized
+        labels: {"true": 有効, "false": 無効}
+      - path: update_default_version
+        chapter: overview
+        fact: lt_update_default_version
+        labels: {"true": 有効, "false": 無効}
+      - {path: block_device_mappings.device_name, chapter: performance, fact: lt_device_name}
+      - {path: block_device_mappings.ebs.volume_size, chapter: performance, fact: lt_volume_size, unit: GiB}
+      - {path: block_device_mappings.ebs.volume_type, chapter: performance, fact: lt_volume_type}
+      - {path: block_device_mappings.ebs.iops, chapter: performance, fact: lt_volume_iops, unit: IOPS}
+      - {path: block_device_mappings.ebs.throughput, chapter: performance, fact: lt_volume_throughput, unit: MiB/秒}
+      - path: block_device_mappings.ebs.encrypted
+        chapter: security
+        fact: lt_volume_encrypted
+        labels: {"true": 有効, "false": 無効}
+      - {path: block_device_mappings.ebs.kms_key_id, chapter: security, fact: lt_volume_kms_key}
+      - path: block_device_mappings.ebs.delete_on_termination
+        chapter: backup_restore
+        fact: lt_delete_on_termination
+        labels: {"true": 削除する, "false": 保持する}
+      - path: monitoring.enabled
+        chapter: availability
+        fact: lt_detailed_monitoring
+        labels: {"true": 有効, "false": 無効}
+      - {path: metadata_options.http_endpoint, chapter: security, fact: lt_http_endpoint, labels: {enabled: 有効, disabled: 無効}}
+      - {path: metadata_options.http_tokens, chapter: security, fact: lt_http_tokens, labels: {required: 必須, optional: 任意}}
+      - {path: metadata_options.http_put_response_hop_limit, chapter: security, fact: lt_hop_limit}
+      - {path: iam_instance_profile.name, chapter: security, fact: lt_instance_profile}
+      - {path: iam_instance_profile.arn, chapter: security, fact: lt_instance_profile_arn}
+      - {path: vpc_security_group_ids, chapter: security, fact: lt_security_groups}
+      - path: disable_api_termination
+        chapter: security
+        fact: lt_termination_protection
+        labels: {"true": 有効, "false": 無効}
+    ignore: [tags, description, tag_specifications]
+
+  - provider: hashicorp/aws
+    type: aws_instance
+    service: ec2
+    attributes:
+      # Feeds the derived instance_az_count, which selects the Region-Level SLA.
+      # Left unset, the AZ follows the subnet and is unknown statically.
+      - {path: availability_zone, chapter: availability, fact: instance_az}
+      - {path: subnet_id, chapter: availability, fact: instance_subnet}
+      - {path: ami, chapter: overview, fact: instance_ami}
+      - {path: launch_template.version, chapter: overview, fact: instance_launch_template_version}
+      - {path: instance_type, chapter: performance, fact: instance_type}
+      - path: ebs_optimized
+        chapter: performance
+        fact: instance_ebs_optimized
+        labels: {"true": 有効, "false": 無効}
+      - path: monitoring
+        chapter: availability
+        fact: instance_detailed_monitoring
+        labels: {"true": 有効, "false": 無効}
+      - {path: root_block_device.volume_size, chapter: performance, fact: root_volume_size, unit: GiB}
+      - {path: root_block_device.volume_type, chapter: performance, fact: root_volume_type}
+      - path: root_block_device.encrypted
+        chapter: security
+        fact: root_volume_encrypted
+        labels: {"true": 有効, "false": 無効}
+      - {path: root_block_device.kms_key_id, chapter: security, fact: root_volume_kms_key}
+      - {path: metadata_options.http_tokens, chapter: security, fact: instance_http_tokens, labels: {required: 必須, optional: 任意}}
+      - {path: iam_instance_profile, chapter: security, fact: instance_profile}
+      - {path: vpc_security_group_ids, chapter: security, fact: instance_security_groups}
+      - path: disable_api_termination
+        chapter: security
+        fact: instance_termination_protection
+        labels: {"true": 有効, "false": 無効}
+    ignore: [tags, volume_tags, user_data, launch_template.id, launch_template.name]
+
+  - provider: hashicorp/aws
+    type: aws_ebs_volume
+    service: ec2
+    attributes:
+      - {path: availability_zone, chapter: availability, fact: volume_az}
+      - {path: size, chapter: performance, fact: volume_size, unit: GiB}
+      - {path: type, chapter: performance, fact: volume_type}
+      - {path: iops, chapter: performance, fact: volume_iops, unit: IOPS}
+      - {path: throughput, chapter: performance, fact: volume_throughput, unit: MiB/秒}
+      - path: encrypted
+        chapter: security
+        fact: volume_encrypted
+        labels: {"true": 有効, "false": 無効}
+      - {path: kms_key_id, chapter: security, fact: volume_kms_key}
+      - path: final_snapshot
+        chapter: backup_restore
+        fact: volume_final_snapshot
+        labels: {"true": 取得する, "false": 取得しない}
+      - {path: snapshot_id, chapter: backup_restore, fact: volume_source_snapshot}
+    ignore: [tags]
+
+  - provider: hashicorp/aws
+    type: aws_volume_attachment
+    service: ec2
+    attributes:
+      - {path: device_name, chapter: overview, fact: attachment_device_name}
+    ignore: [volume_id, instance_id]
+
+  - provider: hashicorp/aws
+    type: aws_autoscaling_group
+    service: ec2
+    attributes:
+      - {path: name, chapter: overview, fact: asg_name}
+      - {path: launch_template.version, chapter: overview, fact: asg_launch_template_version}
+      - {path: min_size, chapter: scalability, fact: asg_min_size, unit: 台}
+      - {path: max_size, chapter: scalability, fact: asg_max_size, unit: 台}
+      - {path: desired_capacity, chapter: scalability, fact: asg_desired_capacity, unit: 台}
+      - {path: vpc_zone_identifier, chapter: availability, fact: asg_subnets}
+      - {path: health_check_type, chapter: availability, fact: asg_health_check_type}
+      - {path: health_check_grace_period, chapter: availability, fact: asg_health_check_grace_period, unit: 秒}
+      - path: capacity_rebalance
+        chapter: availability
+        fact: asg_capacity_rebalance
+        labels: {"true": 有効, "false": 無効}
+      - {path: default_instance_warmup, chapter: scalability, fact: asg_default_instance_warmup, unit: 秒}
+    ignore: [tags, tag, launch_template.id, launch_template.name]
+
+  - provider: hashicorp/aws
+    type: aws_autoscaling_policy
+    service: ec2
+    attributes:
+      - {path: name, chapter: scalability, fact: scaling_policy_name}
+      - {path: policy_type, chapter: scalability, fact: scaling_policy_type}
+      - {path: target_tracking_configuration.predefined_metric_specification.predefined_metric_type, chapter: scalability, fact: scaling_metric}
+      - {path: target_tracking_configuration.target_value, chapter: scalability, fact: scaling_target_value}
+      - path: target_tracking_configuration.disable_scale_in
+        chapter: scalability
+        fact: scaling_disable_scale_in
+        labels: {"true": 無効化する, "false": 無効化しない}
+    ignore: [autoscaling_group_name]
+
+derived:
+  # Number of distinct Availability Zones across aws_instance resources.
+  # The Compute SLA's Region-Level commitment requires running instances in
+  # two or more AZs of the same region. Auto Scaling group instances are not
+  # counted: their AZs follow vpc_zone_identifier subnets, which are not
+  # statically known here.
+  - service: ec2
+    chapter: availability
+    fact: instance_az_count
+    op: distinct_count
+    of: availability.instance_az

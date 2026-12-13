@@ -1,0 +1,13 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: provider v6.75.0 Read functions in
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/vpc_security_group.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/vpc_security_group_ingress_rule.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/vpc_security_group_egress_rule.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/find.go
+# (tags come from the Describe responses; no separate tag read);
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonec2.html.
+actions:
+  # aws_security_group
+  - ec2:DescribeSecurityGroups
+  # aws_vpc_security_group_ingress_rule, aws_vpc_security_group_egress_rule
+  - ec2:DescribeSecurityGroupRules

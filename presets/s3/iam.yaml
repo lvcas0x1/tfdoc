@@ -1,0 +1,25 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/s3/bucket.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/s3/bucket_versioning.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/s3/bucket_server_side_encryption_configuration.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/s3/bucket_lifecycle_configuration.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/s3/bucket_public_access_block.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/s3/bucket_replication_configuration.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/s3/tags.go; https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazons3.html, https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-with-s3-policy-actions.html (API operation to IAM action).
+# API operation -> IAM action where the names differ: HeadBucket -> s3:ListBucket,
+# GetBucketAccelerateConfiguration -> s3:GetAccelerateConfiguration, GetBucketCors -> s3:GetBucketCORS,
+# GetBucketLifecycleConfiguration -> s3:GetLifecycleConfiguration, GetObjectLockConfiguration ->
+# s3:GetBucketObjectLockConfiguration, GetBucketReplication -> s3:GetReplicationConfiguration,
+# GetBucketEncryption -> s3:GetEncryptionConfiguration, GetPublicAccessBlock -> s3:GetBucketPublicAccessBlock.
+# s3:ListBucket is needed because aws_s3_bucket calls HeadBucket on every refresh; it also allows
+# listing object keys, but not reading object data.
+actions:
+  - s3:ListBucket
+  - s3:GetAccelerateConfiguration
+  - s3:GetBucketAcl
+  - s3:GetBucketCORS
+  - s3:GetBucketLogging
+  - s3:GetBucketObjectLockConfiguration
+  - s3:GetBucketPolicy
+  - s3:GetBucketPublicAccessBlock
+  - s3:GetBucketRequestPayment
+  - s3:GetBucketTagging
+  - s3:GetBucketVersioning
+  - s3:GetBucketWebsite
+  - s3:GetEncryptionConfiguration
+  - s3:GetLifecycleConfiguration
+  - s3:GetReplicationConfiguration

@@ -1,0 +1,11 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/workspaces/directory.go (resourceDirectoryRead -> DescribeWorkspaceDirectories);
+#   https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/workspaces/workspace.go (resourceWorkspaceRead -> DescribeWorkspaces);
+#   https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/workspaces/pool.go (Read -> DescribeWorkspacesPools);
+#   https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/workspaces/tags_gen.go (ListTags -> DescribeTags);
+#   https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonworkspaces.html
+actions:
+  - workspaces:DescribeTags
+  - workspaces:DescribeWorkspaceDirectories
+  - workspaces:DescribeWorkspaces
+  - workspaces:DescribeWorkspacesPools

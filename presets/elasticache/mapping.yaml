@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Amazon ElastiCache. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Node-based Valkey and Redis OSS caches use aws_elasticache_replication_group, Memcached
+# clusters use aws_elasticache_cluster, and serverless caches use aws_elasticache_serverless_cache.
+# Attributes verified against hashicorp/aws v6.75.0 docs:
+# https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/elasticache_replication_group
+required_facts:
+  - {service: elasticache, chapter: security, facts: [transit_encryption_enabled]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_elasticache_replication_group
+    service: elasticache
+    attributes:
+      - {path: replication_group_id, chapter: overview, fact: replication_group_id}
+      - {path: engine, chapter: overview, fact: engine}
+      - {path: engine_version, chapter: overview, fact: engine_version}
+      - {path: node_type, chapter: performance, fact: node_type}
+      - {path: cluster_mode, chapter: scalability, fact: cluster_mode, labels: {enabled: 有効, disabled: 無効, compatible: 互換}}
+      - {path: num_node_groups, chapter: scalability, fact: num_node_groups, unit: シャード}
+      - {path: replicas_per_node_group, chapter: availability, fact: replicas_per_node_group, unit: 台}
+      - {path: num_cache_clusters, chapter: availability, fact: num_cache_clusters, unit: ノード}
+      - {path: preferred_cache_cluster_azs, chapter: availability, fact: preferred_azs}
+      - path: multi_az_enabled
+        chapter: availability
+        fact: multi_az_enabled
+        labels: {"true": 有効, "false": 無効}
+      - path: automatic_failover_enabled
+        chapter: availability
+        fact: automatic_failover_enabled
+        labels: {"true": 有効, "false": 無効}
+      - {path: maintenance_window, chapter: availability, fact: maintenance_window}
+      - {path: snapshot_retention_limit, chapter: backup_restore, fact: snapshot_retention_limit, unit: 日}
+      - {path: snapshot_window, chapter: backup_restore, fact: snapshot_window}
+      - path: at_rest_encryption_enabled
+        chapter: security
+        fact: at_rest_encryption_enabled
+        labels: {"true": 有効, "false": 無効}
+      - path: transit_encryption_enabled
+        chapter: security
+        fact: transit_encryption_enabled
+        labels: {"true": 有効, "false": 無効}
+      - {path: kms_key_id, chapter: security, fact: kms_key}
+    ignore:
+      - description
+      - port
+      - parameter_group_name
+      - subnet_group_name
+      - security_group_ids
+      - auto_minor_version_upgrade
+      - apply_immediately
+      - final_snapshot_identifier
+      - notification_topic_arn
+      - auth_token
+      - auth_token_wo
+      - auth_token_wo_version
+      - user_group_ids
+
+  - provider: hashicorp/aws
+    type: aws_elasticache_cluster
+    service: elasticache
+    attributes:
+      - {path: cluster_id, chapter: overview, fact: cluster_id}
+      - {path: engine, chapter: overview, fact: engine}
+      - {path: engine_version, chapter: overview, fact: engine_version}
+      - {path: node_type, chapter: performance, fact: node_type}
+      - {path: num_cache_nodes, chapter: scalability, fact: num_cache_nodes, unit: ノード}
+      - {path: az_mode, chapter: availability, fact: az_mode, labels: {single-az: シングル AZ, cross-az: クロス AZ}}
+      - {path: preferred_availability_zones, chapter: availability, fact: preferred_azs}
+      - {path: maintenance_window, chapter: availability, fact: maintenance_window}
+      - {path: snapshot_retention_limit, chapter: backup_restore, fact: snapshot_retention_limit, unit: 日}
+      - path: transit_encryption_enabled
+        chapter: security
+        fact: transit_encryption_enabled
+        labels: {"true": 有効, "false": 無効}
+    ignore:
+      - port
+      - parameter_group_name
+      - subnet_group_name
+      - security_group_ids
+      - auto_minor_version_upgrade
+      - apply_immediately
+      - notification_topic_arn
+
+  - provider: hashicorp/aws
+    type: aws_elasticache_serverless_cache
+    service: elasticache
+    attributes:
+      - {path: name, chapter: overview, fact: serverless_cache_name}
+      - {path: engine, chapter: overview, fact: engine}
+      - {path: major_engine_version, chapter: overview, fact: engine_version}
+      - {path: cache_usage_limits.data_storage.maximum, chapter: scalability, fact: max_data_storage, unit: GB}
+      - {path: cache_usage_limits.ecpu_per_second.maximum, chapter: scalability, fact: max_ecpu_per_second, unit: ECPU}
+      - {path: snapshot_retention_limit, chapter: backup_restore, fact: snapshot_retention_limit, unit: 日}
+      - {path: daily_snapshot_time, chapter: backup_restore, fact: snapshot_window}
+      - {path: kms_key_id, chapter: security, fact: kms_key}
+    ignore:
+      - description
+      - subnet_ids
+      - security_group_ids
+      - user_group_id
+      - cache_usage_limits.data_storage.unit
+      - cache_usage_limits.data_storage.minimum
+      - cache_usage_limits.ecpu_per_second.minimum
+
+  - provider: hashicorp/aws
+    type: aws_elasticache_subnet_group
+    service: elasticache
+    attributes:
+      - {path: name, chapter: availability, fact: subnet_group_name}
+      - {path: subnet_ids, chapter: availability, fact: subnet_ids}
+    ignore: [description]

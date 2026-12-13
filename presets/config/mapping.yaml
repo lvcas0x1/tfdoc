@@ -1,0 +1,116 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS Config. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attribute paths verified against hashicorp/aws v6.75.0 documentation
+# (registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/config_*).
+required_facts:
+  - {service: config, chapter: availability, facts: [recorder_enabled]}
+  - {service: config, chapter: backup_restore, facts: [delivery_bucket]}
+  - {service: config, chapter: security, facts: [recorder_role]}
+
+not_applicable:
+  - service: config
+    chapter: scalability
+    reason: マネージドサービスであり、容量や拡張に関わる設定を持たない
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_config_configuration_recorder
+    service: config
+    attributes:
+      - {path: name, chapter: overview, fact: recorder_name}
+      - path: recording_group.all_supported
+        chapter: overview
+        fact: all_supported
+        labels: {"true": すべての対応リソース, "false": 指定したリソースのみ}
+      - path: recording_group.include_global_resource_types
+        chapter: overview
+        fact: include_global_resource_types
+        labels: {"true": 含める, "false": 含めない}
+      - {path: recording_group.resource_types, chapter: overview, fact: resource_types}
+      - {path: recording_group.exclusion_by_resource_types.resource_types, chapter: overview, fact: excluded_resource_types}
+      - path: recording_group.recording_strategy.use_only
+        chapter: overview
+        fact: recording_strategy
+        labels:
+          ALL_SUPPORTED_RESOURCE_TYPES: すべての対応リソース
+          INCLUSION_BY_RESOURCE_TYPES: 指定したリソースのみ
+          EXCLUSION_BY_RESOURCE_TYPES: 指定したリソースを除外
+      - path: recording_mode.recording_frequency
+        chapter: performance
+        fact: recording_frequency
+        labels: {CONTINUOUS: 継続的, DAILY: 日次}
+      - path: recording_mode.recording_mode_override.recording_frequency
+        chapter: performance
+        fact: override_recording_frequency
+        labels: {CONTINUOUS: 継続的, DAILY: 日次}
+      - {path: recording_mode.recording_mode_override.resource_types, chapter: performance, fact: override_resource_types}
+      - {path: role_arn, chapter: security, fact: recorder_role}
+    ignore: [region, recording_mode.recording_mode_override.description]
+
+  - provider: hashicorp/aws
+    type: aws_config_configuration_recorder_status
+    service: config
+    attributes:
+      - path: is_enabled
+        chapter: availability
+        fact: recorder_enabled
+        labels: {"true": 有効, "false": 無効}
+    ignore: [region, name]
+
+  - provider: hashicorp/aws
+    type: aws_config_delivery_channel
+    service: config
+    attributes:
+      - {path: s3_bucket_name, chapter: backup_restore, fact: delivery_bucket}
+      - {path: s3_key_prefix, chapter: backup_restore, fact: delivery_prefix}
+      - path: snapshot_delivery_properties.delivery_frequency
+        chapter: backup_restore
+        fact: snapshot_delivery_frequency
+        labels:
+          One_Hour: 1 時間ごと
+          Three_Hours: 3 時間ごと
+          Six_Hours: 6 時間ごと
+          Twelve_Hours: 12 時間ごと
+          TwentyFour_Hours: 24 時間ごと
+      - {path: sns_topic_arn, chapter: availability, fact: notification_topic}
+      - {path: s3_kms_key_arn, chapter: security, fact: delivery_kms_key}
+    ignore: [region, name]
+
+  - provider: hashicorp/aws
+    type: aws_config_retention_configuration
+    service: config
+    attributes:
+      - {path: retention_period_in_days, chapter: backup_restore, fact: retention_days, unit: 日}
+    ignore: [region]
+
+  - provider: hashicorp/aws
+    type: aws_config_config_rule
+    service: config
+    attributes:
+      - {path: name, chapter: security, fact: rule_name}
+      - path: source.owner
+        chapter: security
+        fact: rule_owner
+        labels: {AWS: AWS マネージドルール, CUSTOM_LAMBDA: カスタム Lambda ルール, CUSTOM_POLICY: カスタムポリシールール}
+      - {path: source.source_identifier, chapter: security, fact: rule_identifier}
+      - {path: scope.compliance_resource_types, chapter: security, fact: rule_resource_types}
+      - path: maximum_execution_frequency
+        chapter: performance
+        fact: rule_execution_frequency
+        labels:
+          One_Hour: 1 時間ごと
+          Three_Hours: 3 時間ごと
+          Six_Hours: 6 時間ごと
+          Twelve_Hours: 12 時間ごと
+          TwentyFour_Hours: 24 時間ごと
+    ignore:
+      - region
+      - description
+      - input_parameters
+      - tags
+      - evaluation_mode
+      - scope.compliance_resource_id
+      - scope.tag_key
+      - scope.tag_value
+      - source.source_detail
+      - source.custom_policy_details

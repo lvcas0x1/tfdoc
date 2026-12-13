@@ -1,0 +1,15 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ds/directory.go
+# (resourceDirectoryRead: DescribeDirectories; DescribeDirectoryDataAccess for MicrosoftAD);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ds/region.go (DescribeRegions, ListTagsForResource);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ds/log_subscription.go (ListLogSubscriptions);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ds/conditional_forwarder.go (DescribeConditionalForwarders);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ds/tags_gen.go (ListTagsForResource);
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsdirectoryservice.html
+actions:
+  - ds:DescribeDirectories
+  - ds:DescribeDirectoryDataAccess
+  - ds:DescribeRegions
+  - ds:ListLogSubscriptions
+  - ds:DescribeConditionalForwarders
+  - ds:ListTagsForResource

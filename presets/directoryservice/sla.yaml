@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: AWS Directory Service.
+# Source: https://aws.amazon.com/directoryservice/sla/ (Last Updated: May 4, 2022), reviewed 2026-12-13.
+# Listed in https://aws.amazon.com/legal/service-level-agreements/ as /directoryservice/sla/.
+# "Included Services: AWS Directory Service for Microsoft Active Directory,
+# AD Connector, Simple AD". A "Covered Directory" is a directory "from only one
+# of the following services: (i) AWS Directory Service for Microsoft Active
+# Directory, (ii) AD Connector, or (iii) Simple AD." These are all the values
+# of aws_directory_service_directory.type (MicrosoftAD, ADConnector, SimpleAD),
+# so the commitment has no condition.
+services:
+  - service: directoryservice
+    select: first
+    commitments:
+      # "AWS will use commercially reasonable efforts to make AWS Directory
+      # Service available with a Monthly Uptime Percentage for each Covered
+      # Directory, during any monthly billing cycle of at least 99.9% (the
+      # "Service Commitment")."
+      # ""Monthly Uptime Percentage" for a given Covered Directory is calculated
+      # as one minus the sum of all Error Minutes for that Covered Directory in a
+      # billing cycle, divided by the Directory Minutes in the same billing cycle."
+      # "An "Error Minute" is 1-minute of Directory Minutes in which all
+      # same-typed Requests to your Directory fail on all instances associated
+      # with the Directory."
+      - name: Service Commitment
+        uptime_percent: 99.9
+        publisher: AWS
+        source_url: https://aws.amazon.com/directoryservice/sla/
+        checked_last_updated: "2022-05-04"

@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Amazon CloudFront. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attribute paths verified against hashicorp/aws v6.75.0 docs:
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudfront_distribution
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudfront_origin_access_control
+required_facts:
+  - {service: cloudfront, chapter: security, facts: [viewer_protocol_policy, minimum_protocol_version]}
+  - {service: cloudfront, chapter: availability, facts: [failover_status_codes]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_cloudfront_distribution
+    service: cloudfront
+    attributes:
+      - {path: comment, chapter: overview, fact: comment}
+      - path: enabled
+        chapter: overview
+        fact: enabled
+        labels: {"true": 有効, "false": 無効}
+      - {path: aliases, chapter: overview, fact: aliases}
+      - {path: default_root_object, chapter: overview, fact: default_root_object}
+      - {path: origin.origin_id, chapter: overview, fact: origin_id}
+      - {path: origin.domain_name, chapter: overview, fact: origin_domain}
+      - {path: default_cache_behavior.target_origin_id, chapter: overview, fact: default_target_origin}
+      - {path: origin_group.origin_id, chapter: availability, fact: origin_group_id}
+      - {path: origin_group.failover_criteria.status_codes, chapter: availability, fact: failover_status_codes}
+      - {path: origin_group.member.origin_id, chapter: availability, fact: origin_group_member}
+      - {path: origin.connection_attempts, chapter: availability, fact: origin_connection_attempts, unit: 回}
+      - {path: origin.connection_timeout, chapter: availability, fact: origin_connection_timeout, unit: 秒}
+      - {path: price_class, chapter: performance, fact: price_class}
+      - {path: http_version, chapter: performance, fact: http_version}
+      - path: is_ipv6_enabled
+        chapter: performance
+        fact: ipv6_enabled
+        labels: {"true": 有効, "false": 無効}
+      - {path: default_cache_behavior.cache_policy_id, chapter: performance, fact: cache_policy_id}
+      - path: default_cache_behavior.compress
+        chapter: performance
+        fact: compress
+        labels: {"true": 有効, "false": 無効}
+      - {path: default_cache_behavior.allowed_methods, chapter: performance, fact: allowed_methods}
+      - {path: default_cache_behavior.cached_methods, chapter: performance, fact: cached_methods}
+      - path: origin.origin_shield.enabled
+        chapter: performance
+        fact: origin_shield_enabled
+        labels: {"true": 有効, "false": 無効}
+      - {path: origin.origin_shield.origin_shield_region, chapter: performance, fact: origin_shield_region}
+      - {path: default_cache_behavior.viewer_protocol_policy, chapter: security, fact: viewer_protocol_policy}
+      - {path: viewer_certificate.acm_certificate_arn, chapter: security, fact: acm_certificate}
+      - {path: viewer_certificate.ssl_support_method, chapter: security, fact: ssl_support_method}
+      - {path: viewer_certificate.minimum_protocol_version, chapter: security, fact: minimum_protocol_version}
+      - path: viewer_certificate.cloudfront_default_certificate
+        chapter: security
+        fact: cloudfront_default_certificate
+        labels: {"true": 使用する, "false": 使用しない}
+      - {path: web_acl_id, chapter: security, fact: web_acl}
+      - {path: origin.origin_access_control_id, chapter: security, fact: origin_access_control}
+      - {path: restrictions.geo_restriction.restriction_type, chapter: security, fact: geo_restriction_type}
+      - {path: restrictions.geo_restriction.locations, chapter: security, fact: geo_restriction_locations}
+      - {path: logging_config.bucket, chapter: security, fact: access_log_bucket}
+    ignore: [tags, retain_on_delete, wait_for_deployment]
+
+  - provider: hashicorp/aws
+    type: aws_cloudfront_origin_access_control
+    service: cloudfront
+    attributes:
+      - {path: name, chapter: security, fact: oac_name}
+      - {path: origin_access_control_origin_type, chapter: security, fact: oac_origin_type}
+      - {path: signing_behavior, chapter: security, fact: oac_signing_behavior}
+      - {path: signing_protocol, chapter: security, fact: oac_signing_protocol}
+    ignore: [description]
+
+not_applicable:
+  - service: cloudfront
+    chapter: backup_restore
+    reason: 配信設定のみを持ちコンテンツはオリジン側に保持するため、CloudFront 自体にバックアップ対象のデータがない

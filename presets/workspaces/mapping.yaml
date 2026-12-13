@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Amazon WorkSpaces (Personal and Pools). Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Resource types and attribute paths verified against hashicorp/aws v6.75.0
+# (website/docs/r/workspaces_{directory,workspace,pool}.html.markdown):
+#   https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/workspaces_directory
+#   https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/workspaces_workspace
+#   https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/workspaces_pool
+# aws_workspaces_pool exists in the provider. AWS ends support for WorkSpaces Pools on
+# December 31, 2027 and stopped accepting new Pools customers on July 31, 2026
+# (https://docs.aws.amazon.com/workspaces/latest/adminguide/wsp-pools-end-of-support.html).
+# The registered directory (aws_directory_service_*), subnets (aws_subnet), and KMS keys are owned
+# by other presets; this preset documents only the IDs and ARNs WorkSpaces refers to.
+required_facts:
+  - {service: workspaces, chapter: security, facts: [root_volume_encryption_enabled, user_volume_encryption_enabled]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_workspaces_directory
+    service: workspaces
+    attributes:
+      - {path: directory_id, chapter: overview, fact: directory_id}
+      - path: workspace_type
+        chapter: overview
+        fact: workspace_type
+        labels: {PERSONAL: パーソナル, POOLS: プール}
+      - {path: subnet_ids, chapter: availability, fact: subnet_ids}
+      - path: tenancy
+        chapter: overview
+        fact: tenancy
+        labels: {DEDICATED: 専有, SHARED: 共有}
+      - {path: ip_group_ids, chapter: security, fact: ip_group_ids}
+      - path: self_service_permissions.change_compute_type
+        chapter: security
+        fact: self_service_change_compute_type
+        labels: {"true": 許可, "false": 禁止}
+      - path: self_service_permissions.increase_volume_size
+        chapter: security
+        fact: self_service_increase_volume_size
+        labels: {"true": 許可, "false": 禁止}
+      - path: self_service_permissions.rebuild_workspace
+        chapter: backup_restore
+        fact: self_service_rebuild_workspace
+        labels: {"true": 許可, "false": 禁止}
+      - path: self_service_permissions.restart_workspace
+        chapter: availability
+        fact: self_service_restart_workspace
+        labels: {"true": 許可, "false": 禁止}
+      - path: self_service_permissions.switch_running_mode
+        chapter: security
+        fact: self_service_switch_running_mode
+        labels: {"true": 許可, "false": 禁止}
+      - {path: workspace_access_properties.device_type_windows, chapter: security, fact: device_windows, labels: {ALLOW: 許可, DENY: 拒否}}
+      - {path: workspace_access_properties.device_type_osx, chapter: security, fact: device_macos, labels: {ALLOW: 許可, DENY: 拒否}}
+      - {path: workspace_access_properties.device_type_linux, chapter: security, fact: device_linux, labels: {ALLOW: 許可, DENY: 拒否}}
+      - {path: workspace_access_properties.device_type_web, chapter: security, fact: device_web, labels: {ALLOW: 許可, DENY: 拒否}}
+      - {path: workspace_access_properties.device_type_ios, chapter: security, fact: device_ios, labels: {ALLOW: 許可, DENY: 拒否}}
+      - {path: workspace_access_properties.device_type_android, chapter: security, fact: device_android, labels: {ALLOW: 許可, DENY: 拒否}}
+      - {path: workspace_access_properties.device_type_chromeos, chapter: security, fact: device_chromeos, labels: {ALLOW: 許可, DENY: 拒否}}
+      - {path: workspace_access_properties.device_type_zeroclient, chapter: security, fact: device_zeroclient, labels: {ALLOW: 許可, DENY: 拒否}}
+      - path: workspace_creation_properties.enable_internet_access
+        chapter: security
+        fact: internet_access
+        labels: {"true": 有効, "false": 無効}
+      - path: workspace_creation_properties.enable_maintenance_mode
+        chapter: availability
+        fact: maintenance_mode
+        labels: {"true": 有効, "false": 無効}
+      - path: workspace_creation_properties.user_enabled_as_local_administrator
+        chapter: security
+        fact: user_local_administrator
+        labels: {"true": 有効, "false": 無効}
+      - {path: workspace_creation_properties.custom_security_group_id, chapter: security, fact: custom_security_group}
+    ignore:
+      - tags
+      - region
+      - user_identity_type
+      - workspace_directory_name
+      - workspace_directory_description
+      - active_directory_config
+      - saml_properties
+      - certificate_based_auth_properties
+      - workspace_access_properties.access_endpoint_config
+      - workspace_creation_properties.default_ou
+
+  - provider: hashicorp/aws
+    type: aws_workspaces_workspace
+    service: workspaces
+    attributes:
+      - {path: bundle_id, chapter: overview, fact: bundle_id}
+      - path: root_volume_encryption_enabled
+        chapter: security
+        fact: root_volume_encryption_enabled
+        labels: {"true": 有効, "false": 無効}
+      - path: user_volume_encryption_enabled
+        chapter: security
+        fact: user_volume_encryption_enabled
+        labels: {"true": 有効, "false": 無効}
+      - {path: volume_encryption_key, chapter: security, fact: volume_encryption_key}
+      - {path: workspace_properties.compute_type_name, chapter: performance, fact: compute_type}
+      - path: workspace_properties.running_mode
+        chapter: performance
+        fact: running_mode
+        labels: {AUTO_STOP: 自動停止, ALWAYS_ON: 常時稼働}
+      - {path: workspace_properties.running_mode_auto_stop_timeout_in_minutes, chapter: performance, fact: auto_stop_timeout, unit: 分}
+      - {path: workspace_properties.root_volume_size_gib, chapter: scalability, fact: root_volume_size, unit: GiB}
+      - {path: workspace_properties.user_volume_size_gib, chapter: scalability, fact: user_volume_size, unit: GiB}
+    ignore: [directory_id, user_name, tags, region]
+
+  - provider: hashicorp/aws
+    type: aws_workspaces_pool
+    service: workspaces
+    attributes:
+      - {path: pool_name, chapter: overview, fact: pool_name}
+      - {path: bundle_id, chapter: overview, fact: pool_bundle_id}
+      - {path: capacity.desired_user_sessions, chapter: scalability, fact: pool_desired_user_sessions, unit: セッション}
+      - path: running_mode
+        chapter: performance
+        fact: pool_running_mode
+        labels: {AUTO_STOP: 自動停止, ALWAYS_ON: 常時稼働}
+      - {path: timeout_settings.disconnect_timeout_in_seconds, chapter: performance, fact: pool_disconnect_timeout, unit: 秒}
+      - {path: timeout_settings.idle_disconnect_timeout_in_seconds, chapter: performance, fact: pool_idle_disconnect_timeout, unit: 秒}
+      - {path: timeout_settings.max_user_duration_in_seconds, chapter: performance, fact: pool_max_user_duration, unit: 秒}
+      - path: application_settings.status
+        chapter: backup_restore
+        fact: pool_application_settings_persistence
+        labels: {ENABLED: 有効, DISABLED: 無効}
+    ignore: [description, directory_id, application_settings.settings_group, tags, region]

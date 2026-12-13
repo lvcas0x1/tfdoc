@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: AWS Transit Gateway.
+# Source: https://aws.amazon.com/transit-gateway/sla/ (Last Updated: May 18, 2022), reviewed 2026-12-13.
+#
+# "AWS makes two SLA commitments for Transit Gateway: (1) a Multi-AZ Transit
+# Gateway SLA that governs each Transit Gateway deployed across multiple AZs;
+# and (2) a Single Transit Gateway SLA that governs Transit Gateway deployments
+# individually."
+services:
+  - service: transitgateway
+    select: all
+    commitments:
+      # "For each individual Transit Gateway deployment ("Single Transit Gateway"),
+      # AWS will use commercially reasonable efforts to make the Single Transit
+      # Gateway available with a Single TGW Uptime Percentage as shown in the
+      # table below" -- the credit table starts at "Less than 99.9%".
+      # Applies to every Transit Gateway, so it has no condition.
+      - name: Single Transit Gateway
+        uptime_percent: 99.9
+        publisher: AWS
+        source_url: https://aws.amazon.com/transit-gateway/sla/
+        checked_last_updated: "2022-05-18"
+      # Not modeled: "When a Transit Gateway is deployed concurrently across two
+      # or more AZs ("Multi-AZ Transit Gateway"), AWS will use commercially
+      # reasonable efforts to make each Multi-AZ Transit Gateway available with a
+      # Monthly Uptime Percentage as shown in the table below" -- the credit table
+      # starts at "Less than 99.99%".
+      # The AZs of a Transit Gateway follow from the AZs of its attachment subnets.
+      # Those subnets belong to the vpc preset, and an attachment's subnet_ids is a
+      # single list fact whose length tfdoc cannot count, so no fact within this
+      # service shows the AZ count. To claim the commitment, add an AZ-count fact
+      # to the mapping and a commitment such as:
+      # - name: Multi-AZ Transit Gateway
+      #   uptime_percent: 99.99
+      #   when:
+      #     - {fact: availability.attachment_az_count, op: gte, value: 2}
+      #   publisher: AWS
+      #   source_url: https://aws.amazon.com/transit-gateway/sla/
+      #   checked_last_updated: "2022-05-18"

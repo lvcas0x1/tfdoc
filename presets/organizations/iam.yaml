@@ -1,0 +1,20 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/organizations/organization.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/organizations/organizational_unit.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/organizations/account.go (findParentAccountID),
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/organizations/policy.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/organizations/policy_attachment.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/organizations/delegated_administrator.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/organizations/tags_gen.go;
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsorganizations.html
+actions:
+  - organizations:DescribeOrganization # aws_organizations_organization
+  - organizations:ListAccounts # aws_organizations_organization
+  - organizations:ListRoots # aws_organizations_organization
+  - organizations:ListAWSServiceAccessForOrganization # aws_organizations_organization
+  - organizations:DescribeOrganizationalUnit # aws_organizations_organizational_unit
+  - organizations:ListParents # aws_organizations_organizational_unit
+  - organizations:DescribePolicy # aws_organizations_policy
+  - organizations:ListTargetsForPolicy # aws_organizations_policy_attachment
+  - organizations:ListDelegatedAdministrators # aws_organizations_delegated_administrator
+  - organizations:ListTagsForResource # tags of organizational units and policies

@@ -1,0 +1,10 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/athena/workgroup.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/athena/database.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/athena/tags_gen.go; https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonathena.html, https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsglue.html.
+# glue:GetDatabase: aws_athena_database reads through Athena GetDatabase on the AwsDataCatalog
+# catalog, which is the AWS Glue Data Catalog; Athena documents glue:GetDatabase as the permission
+# for reading databases there: https://docs.aws.amazon.com/athena/latest/ug/fine-grained-access-to-glue-resources.html
+actions:
+  - athena:GetWorkGroup
+  - athena:GetDatabase
+  - athena:ListTagsForResource
+  - glue:GetDatabase

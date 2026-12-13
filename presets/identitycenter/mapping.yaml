@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS IAM Identity Center. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attributes verified against the hashicorp/aws v6.75.0 resource docs
+# (https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ssoadmin_permission_set and siblings).
+required_facts:
+  - {service: identitycenter, chapter: security, facts: [session_duration]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_ssoadmin_permission_set
+    service: identitycenter
+    attributes:
+      - {path: instance_arn, chapter: overview, fact: instance_arn}
+      - {path: name, chapter: security, fact: permission_set_name}
+      - {path: session_duration, chapter: security, fact: session_duration}
+    ignore: [description, relay_state, region, tags]
+
+  - provider: hashicorp/aws
+    type: aws_ssoadmin_managed_policy_attachment
+    service: identitycenter
+    attributes:
+      - {path: managed_policy_arn, chapter: security, fact: managed_policy_arn}
+    # permission_set_arn usually references aws_ssoadmin_permission_set and is unknown statically.
+    ignore: [instance_arn, permission_set_arn, region]
+
+  - provider: hashicorp/aws
+    type: aws_ssoadmin_account_assignment
+    service: identitycenter
+    attributes:
+      - {path: principal_type, chapter: security, fact: principal_type, labels: {USER: ユーザー, GROUP: グループ}}
+      - {path: target_id, chapter: security, fact: assignment_account}
+    # principal_id and permission_set_arn usually reference other resources and are unknown statically.
+    ignore: [instance_arn, permission_set_arn, principal_id, target_type, region]
+
+  - provider: hashicorp/aws
+    type: aws_identitystore_group
+    service: identitycenter
+    attributes:
+      - {path: display_name, chapter: overview, fact: group_name}
+    ignore: [identity_store_id, description, region]
+
+not_applicable:
+  - service: identitycenter
+    chapter: performance
+    reason: アクセス管理の基盤であり、性能に関わる設定を持たない
+  - service: identitycenter
+    chapter: scalability
+    reason: アクセス管理の基盤であり、拡張性に関わる設定を持たない
+  - service: identitycenter
+    chapter: backup_restore
+    reason: 許可セットや割り当てはTerraformのコードで管理し、サービスとしてのバックアップ機能を持たない

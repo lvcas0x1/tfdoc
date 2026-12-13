@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: AWS Config.
+# Source: https://aws.amazon.com/config/sla/ (Last Updated: May 4, 2022), reviewed 2026-12-13.
+services:
+  - service: config
+    select: first
+    commitments:
+      # "AWS will use commercially reasonable efforts to make AWS Config available
+      # with a Monthly Uptime Percentage for each AWS region, during any monthly
+      # billing cycle, of at least 99.9% (the "Service Commitment")."
+      - name: Service Commitment
+        uptime_percent: 99.9
+        publisher: AWS
+        source_url: https://aws.amazon.com/config/sla/
+        checked_last_updated: "2022-05-04"

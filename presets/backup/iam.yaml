@@ -1,0 +1,7 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/backup/vault.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/backup/vault_lock_configuration.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/backup/plan.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/backup/selection.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/backup/tags_gen.go; https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsbackup.html.
+actions:
+  - backup:DescribeBackupVault
+  - backup:GetBackupPlan
+  - backup:GetBackupSelection
+  - backup:ListTags

@@ -14,6 +14,9 @@ type IAMInput struct {
 	StateBucket   string // empty when the S3 backend is not detected
 	StateKeys     []string
 	StateKMSKeyID string
+	// ProviderActions are the read-only refresh actions of the selected
+	// presets; empty when no selected preset has iam.yaml.
+	ProviderActions []string
 }
 
 const (
@@ -105,6 +108,9 @@ func IAMFiles(in IAMInput) (map[string][]byte, error) {
 		".tfdoc/iam/drift-role-trust.json": TrustPolicy(in, "ref:refs/heads/"+in.DefaultBranch),
 		".tfdoc/iam/plan-role-trust.json":  TrustPolicy(in, "pull_request"),
 		".tfdoc/iam/state-read.json":       StateReadPolicy(in),
+	}
+	if len(in.ProviderActions) > 0 {
+		docs[".tfdoc/iam/provider-read.json"] = ProviderReadPolicy(in.ProviderActions)
 	}
 	out := map[string][]byte{}
 	for p, d := range docs {

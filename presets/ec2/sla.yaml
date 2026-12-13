@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: Amazon EC2.
+# Source: https://aws.amazon.com/compute/sla/ (Amazon Compute Service Level Agreement,
+# Last Updated: May 25, 2022), reviewed 2026-12-13.
+# Listed in https://aws.amazon.com/legal/service-level-agreements/ as /compute/sla/.
+# "AWS makes two SLA commitments for Amazon EC2: (1) a Region-Level SLA that
+# governs Amazon EC2 deployed across multiple AZs or regions, and (2) an
+# Instance-Level SLA that governs Amazon EC2 instances individually."
+# Both are listed (select: all): the Instance-Level SLA covers every instance,
+# and the Region-Level SLA applies in addition when the deployment spans AZs.
+# Claims "cannot be combined or stacked for a particular Single EC2 Instance".
+services:
+  - service: ec2
+    select: all
+    commitments:
+      # "For Amazon EC2 with all running instances deployed concurrently across
+      # two or more AZs in the same region (or at least two regions if there is
+      # only one AZ in a given region), AWS will use commercially reasonable
+      # efforts to make Amazon EC2 available for each AWS region with a Monthly
+      # Uptime Percentage of at least 99.99%, in each case during any monthly
+      # billing cycle (the "Region-Level SLA")."
+      # Definition: Unavailable "For the Region-Level SLA applicable to Amazon
+      # EC2, when all of your running instances deployed in two or more AZs in
+      # the same AWS region (or, if there is only one AZ in the AWS region, that
+      # AZ and an AZ in another AWS region) concurrently have no external
+      # connectivity."
+      # The condition uses the distinct AZ count of aws_instance resources
+      # (derived availability.instance_az_count). It does not see the AZs of
+      # Auto Scaling group instances or the single-AZ-region exception.
+      - name: Region-Level
+        uptime_percent: 99.99
+        when:
+          - {fact: availability.instance_az_count, op: gte, value: 2}
+        publisher: AWS
+        source_url: https://aws.amazon.com/compute/sla/
+        checked_last_updated: "2022-05-25"
+      # "For each individual Amazon EC2 instance ("Single EC2 Instance"), AWS
+      # will use commercially reasonable efforts to make the Single EC2 Instance
+      # available with an Instance-Level Uptime Percentage of at least 99.5%, in
+      # each case during any monthly billing cycle (the "Instance-Level SLA")."
+      # Definition: Unavailable "For the Instance-Level SLA, your Single EC2
+      # Instance has no external connectivity."
+      - name: Instance-Level
+        uptime_percent: 99.5
+        publisher: AWS
+        source_url: https://aws.amazon.com/compute/sla/
+        checked_last_updated: "2022-05-25"

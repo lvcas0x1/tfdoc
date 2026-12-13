@@ -1,0 +1,8 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/glue/catalog_database.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/glue/crawler.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/glue/job.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/glue/security_configuration.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/glue/tags_gen.go; https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsglue.html.
+actions:
+  - glue:GetDatabase
+  - glue:GetCrawler
+  - glue:GetJob
+  - glue:GetSecurityConfiguration
+  - glue:GetTags

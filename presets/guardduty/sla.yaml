@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: Amazon GuardDuty.
+# Source: https://aws.amazon.com/guardduty/sla/ (Last Updated: May 2, 2022), reviewed 2026-12-13.
+services:
+  - service: guardduty
+    select: first
+    commitments:
+      # "AWS will use commercially reasonable efforts to make GuardDuty available
+      # with a Monthly Uptime Percentage for each AWS region, during any monthly
+      # billing cycle, of at least 99.9% (the "Service Commitment")."
+      - name: Service Commitment
+        uptime_percent: 99.9
+        publisher: AWS
+        source_url: https://aws.amazon.com/guardduty/sla/
+        checked_last_updated: "2022-05-02"

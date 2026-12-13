@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS Glue. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attributes verified against hashicorp/aws v6.75.0 docs:
+# https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/glue_job
+required_facts:
+  - {service: glue, chapter: security, facts: [s3_encryption_mode]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_glue_catalog_database
+    service: glue
+    attributes:
+      - {path: name, chapter: overview, fact: database_name}
+      - {path: location_uri, chapter: overview, fact: database_location}
+    ignore: [description, catalog_id, parameters]
+
+  - provider: hashicorp/aws
+    type: aws_glue_crawler
+    service: glue
+    attributes:
+      - {path: name, chapter: overview, fact: crawler_name}
+      - {path: s3_target.path, chapter: overview, fact: crawler_s3_target}
+      - {path: schedule, chapter: overview, fact: crawler_schedule}
+      - {path: recrawl_policy.recrawl_behavior, chapter: performance, fact: recrawl_behavior}
+      - {path: schema_change_policy.update_behavior, chapter: backup_restore, fact: schema_update_behavior}
+      - {path: schema_change_policy.delete_behavior, chapter: backup_restore, fact: schema_delete_behavior}
+      - {path: role, chapter: security, fact: crawler_role}
+      - {path: security_configuration, chapter: security, fact: crawler_security_configuration}
+    ignore: [database_name, description, table_prefix, classifiers, configuration, s3_target.exclusions]
+
+  - provider: hashicorp/aws
+    type: aws_glue_job
+    service: glue
+    attributes:
+      - {path: name, chapter: overview, fact: job_name}
+      - {path: command.name, chapter: overview, fact: job_command}
+      - {path: command.script_location, chapter: overview, fact: script_location}
+      - {path: glue_version, chapter: overview, fact: glue_version}
+      - {path: worker_type, chapter: performance, fact: worker_type}
+      - {path: timeout, chapter: performance, fact: timeout, unit: 分}
+      - {path: execution_class, chapter: performance, fact: execution_class}
+      - {path: number_of_workers, chapter: scalability, fact: number_of_workers, unit: 台}
+      - {path: execution_property.max_concurrent_runs, chapter: scalability, fact: max_concurrent_runs, unit: 件}
+      - {path: max_retries, chapter: availability, fact: max_retries, unit: 回}
+      - {path: role_arn, chapter: security, fact: job_role}
+      - {path: security_configuration, chapter: security, fact: job_security_configuration}
+    ignore: [description, command.python_version, default_arguments, non_overridable_arguments, connections]
+
+  - provider: hashicorp/aws
+    type: aws_glue_security_configuration
+    service: glue
+    attributes:
+      - {path: name, chapter: security, fact: security_configuration_name}
+      - {path: encryption_configuration.s3_encryption.s3_encryption_mode, chapter: security, fact: s3_encryption_mode}
+      - {path: encryption_configuration.s3_encryption.kms_key_arn, chapter: security, fact: s3_kms_key}
+      - {path: encryption_configuration.cloudwatch_encryption.cloudwatch_encryption_mode, chapter: security, fact: cloudwatch_encryption_mode}
+      - {path: encryption_configuration.cloudwatch_encryption.kms_key_arn, chapter: security, fact: cloudwatch_kms_key}
+      - {path: encryption_configuration.job_bookmarks_encryption.job_bookmarks_encryption_mode, chapter: security, fact: job_bookmarks_encryption_mode}
+      - {path: encryption_configuration.job_bookmarks_encryption.kms_key_arn, chapter: security, fact: job_bookmarks_kms_key}

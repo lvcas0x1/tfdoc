@@ -61,7 +61,7 @@ Source: https://pkg.go.dev/github.com/yuin/goldmark
 
 ### D6. Value comparison and bare-value detection
 Text is NFKC-normalized (full-width digits become ASCII) and thousands separators are removed. Numeric facts match when the first numeric token in the link text equals the value. Facts with labels match when the longest label contained in the link text is the value's label; labels appear inside sentences ("[有効](…)にする"), and the longest-label rule tells apart labels that contain each other (公開されている / 公開されていない). Booleans without mapping labels use 有効/無効, and `sla.published` uses 公開されている/公開されていない. Other string facts match when the link text contains the value; lists match when it contains every element. (Changed during implementation from "equals the label", which failed on labels embedded in sentences.)
-Bare values are standalone numbers (not part of identifiers such as S3, EC2, us-east-1) and known fact string values of 4+ characters in prose outside links, code spans, and code blocks. Adjacent text nodes are merged first, because goldmark splits text at emphasis delimiters such as `_`. Heading numbers, ADR IDs, ISO dates, and `config.yaml` allow patterns are exempt.
+Bare values are standalone numbers (not part of identifiers such as S3, EC2, us-east-1) and known fact string values of 4+ characters in prose outside links, code spans, and code blocks. Adjacent text nodes are merged first, because goldmark splits text at emphasis delimiters such as `_`. Heading numbers, ADR IDs, ISO dates, product names whose digits belong to the name (`Route 53`), and `config.yaml` allow patterns are exempt.
 
 ### D7. Lock and staleness
 `lock.json` stores, per `env/service/chapter`, a SHA-256 over the canonical JSON of the chapter's facts (`id`, `value` or `unknown`, `sensitive`) plus the declared values and required-facts list that apply to it. `source` is excluded, so line moves do not cause staleness. `tfdoc lock` recomputes and writes entries only for chapters with no agent-assigned error-level findings (stale findings excluded). Human-assigned findings (principle violations, unmapped attributes) do not block locking: the lock certifies that the prose matches the facts, and if human findings blocked it, the agent's stale error would never clear and the Stop hook would keep blocking for a human decision, contradicting "only human-assigned errors → finishing is allowed" (decided during implementation). A chapter with no lock entry is reported as stale ("not locked yet"), so newly written chapters count as done only after `tfdoc lock`. Entries for chapters whose service or document no longer exists are pruned. `todo` compares the lock to the current facts and reports old/new values; old values come from a facts snapshot stored next to each lock entry. Items in different environments are grouped when their changes match by base fact name (instance suffixes removed) and old/new values.
@@ -114,6 +114,7 @@ Alternative: Go html/template only — rejected: the interactive connection view
 
 ### D14. Least-privilege IAM for drift and PR plan roles
 For an S3 backend, the role needs `s3:ListBucket` on the bucket (limited by `s3:prefix`) and `s3:GetObject` on the state keys only. `s3:PutObject` is not needed because the role never writes state, and lock-file permissions are not needed because of `-lock=false` (https://developer.hashicorp.com/terraform/language/backend/s3). Add `kms:Decrypt` only on the state encryption key if one is used. Provider refresh actions are listed per preset as specific `Describe*`/`Get*`/`List*` actions for that service, instead of the AWS managed `ReadOnlyAccess`, which also grants data reads such as object downloads. The trust policy restricts `token.actions.githubusercontent.com:sub` to the repository and branch or environment.
+Each preset lists its refresh actions in `presets/<id>/iam.yaml`, derived from the hashicorp/aws provider's Read functions (including tag reads) and checked against the Service Authorization Reference. `tfdoc init` merges the selected presets' lists into `.tfdoc/iam/provider-read.json` with `Resource: "*"` (most Describe/Get/List actions do not support resource-level permissions). A preset's actions must start with Describe, Get, List, BatchGet, BatchDescribe, Search, or Lookup, and known data reads (`s3:GetObject`, `secretsmanager:GetSecretValue`, `ssm:GetParameter*`, `athena:GetQueryResults`, `kms:Decrypt`, and similar) are rejected. Exceptions recorded during implementation: S3 includes `s3:ListBucket` because the provider calls HeadBucket on every refresh (it lists keys but cannot read objects); ROSA has no `iam.yaml` because the rhcs provider authenticates to OpenShift Cluster Manager and its Read makes no AWS calls.
 
 ### D15. Release
 GoReleaser v2.20.6 builds darwin/linux × amd64/arm64 with checksums and publishes to a Homebrew tap using `homebrew_casks`; `brews` is deprecated (soft since v2.10, deprecated since v2.16) (https://goreleaser.com/deprecations/).
@@ -191,7 +192,7 @@ tfdoc/
 │   ├── tests/
 │   └── package.json
 ├── agent/                     # agent prompts: skills/tfdoc, skills/tfdoc-import, agents-md.tmpl, style.md, embed.go
-├── presets/                   # one directory per service: mapping.yaml, sla.yaml, examples.md, sample/*.tf; embed.go
+├── presets/                   # one directory per service: mapping.yaml, sla.yaml, examples.md, iam.yaml; embed.go (sample Terraform in testdata/presets/<id>/)
 ├── templates/                 # init templates: github/, claude/, codex/, git/, tfdoc/; embed.go
 ├── schemas/                   # JSON Schemas generated from config structs (published; CI checks they are current)
 ├── testdata/                  # fixtures: Terraform repositories, plan JSON, legacy Markdown, golden files
@@ -232,4 +233,5 @@ Greenfield, so there is no data migration. Adoption in a repository: `tfdoc init
 ## Open Questions
 
 - License and repository visibility of tfdoc itself (does not affect behavior).
-- Default daily drift time and timezone (configurable; default value only).
+- Default daily drift time and timezone: decided as 00:00 UTC (configurable).
+- Preset gaps found while building presets (follow-up candidates, not required by the specs): attribute paths into object-valued attributes (`x = { ... }`, used heavily by rhcs and `manifest_json`-style JSON), a derived operation that counts list elements (needed for the Transit Gateway Multi-AZ commitment, so that preset records only the single Transit Gateway commitment), and unset optional attributes producing `unknown` facts.

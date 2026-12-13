@@ -1,0 +1,29 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: provider v6.75.0 Read functions in
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/vpc_.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/vpc_subnet.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/vpc_internet_gateway.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/ec2_eip.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/vpc_nat_gateway.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/vpc_flow_log.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/find.go
+# (tags come from the Describe responses; no separate tag read);
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonec2.html.
+actions:
+  # aws_vpc: VPC, its DNS/NAU attributes, default NACL, main route table, default security group
+  - ec2:DescribeVpcs
+  - ec2:DescribeVpcAttribute
+  - ec2:DescribeNetworkAcls
+  - ec2:DescribeRouteTables
+  - ec2:DescribeSecurityGroups
+  # aws_subnet
+  - ec2:DescribeSubnets
+  # aws_internet_gateway
+  - ec2:DescribeInternetGateways
+  # aws_eip (address and its PTR domain name attribute)
+  - ec2:DescribeAddresses
+  - ec2:DescribeAddressesAttribute
+  # aws_nat_gateway
+  - ec2:DescribeNatGateways
+  # aws_flow_log
+  - ec2:DescribeFlowLogs

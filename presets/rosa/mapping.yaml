@@ -1,0 +1,115 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Red Hat OpenShift Service on AWS (ROSA) with hosted control planes, on the
+# terraform-redhat/rhcs provider. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attribute paths verified against the rhcs provider docs at v1.7.14:
+#   https://registry.terraform.io/providers/terraform-redhat/rhcs/latest/docs/resources/cluster_rosa_hcp
+#   https://registry.terraform.io/providers/terraform-redhat/rhcs/latest/docs/resources/hcp_machine_pool
+#   https://registry.terraform.io/providers/terraform-redhat/rhcs/latest/docs/resources/rosa_oidc_config
+# The AWS prerequisites (account and operator IAM roles, OIDC provider, VPC and subnets, KMS keys)
+# are aws_* resources owned by the iam, vpc, and other presets; this preset documents only the IDs
+# and ARNs the cluster refers to.
+# Object-typed attributes (sts, autoscaling, aws_node_pool, proxy, ...) are ignored: tfdoc scan
+# treats an object attribute as one value and cannot map its fields individually.
+required_facts:
+  - {service: rosa, chapter: availability, facts: [availability_zones]}
+  - {service: rosa, chapter: security, facts: [private, etcd_encryption]}
+
+resources:
+  - provider: terraform-redhat/rhcs
+    type: rhcs_cluster_rosa_hcp
+    service: rosa
+    attributes:
+      - {path: name, chapter: overview, fact: cluster_name}
+      - {path: cloud_region, chapter: overview, fact: region}
+      - {path: version, chapter: overview, fact: openshift_version}
+      - {path: channel_group, chapter: overview, fact: channel_group}
+      - {path: machine_cidr, chapter: overview, fact: machine_cidr}
+      - {path: service_cidr, chapter: overview, fact: service_cidr}
+      - {path: pod_cidr, chapter: overview, fact: pod_cidr}
+      - {path: host_prefix, chapter: scalability, fact: host_prefix}
+      - {path: availability_zones, chapter: availability, fact: availability_zones}
+      - {path: aws_subnet_ids, chapter: availability, fact: subnet_ids}
+      - {path: compute_machine_type, chapter: performance, fact: compute_machine_type}
+      - {path: worker_disk_size, chapter: performance, fact: worker_disk_size, unit: GiB}
+      - {path: replicas, chapter: scalability, fact: replicas, unit: 台}
+      - path: autoscaling_enabled
+        chapter: scalability
+        fact: autoscaling_enabled
+        labels: {"true": 有効, "false": 無効}
+      - {path: min_replicas, chapter: scalability, fact: min_replicas, unit: 台}
+      - {path: max_replicas, chapter: scalability, fact: max_replicas, unit: 台}
+      - path: delete_protection
+        chapter: backup_restore
+        fact: delete_protection
+        labels: {"true": 有効, "false": 無効}
+      - path: private
+        chapter: security
+        fact: private
+        labels: {"true": プライベート, "false": パブリック}
+      - path: etcd_encryption
+        chapter: security
+        fact: etcd_encryption
+        labels: {"true": 有効, "false": 無効}
+      - {path: etcd_kms_key_arn, chapter: security, fact: etcd_kms_key}
+      - {path: kms_key_arn, chapter: security, fact: node_volume_kms_key}
+      - path: fips
+        chapter: security
+        fact: fips
+        labels: {"true": 有効, "false": 無効}
+      - path: ec2_metadata_http_tokens
+        chapter: security
+        fact: imds_http_tokens
+        labels: {required: IMDSv2 必須, optional: IMDSv1 許可}
+      - {path: audit_log_arn, chapter: security, fact: audit_log_role}
+    ignore:
+      - aws_account_id
+      - aws_billing_account_id
+      - sts
+      - properties
+      - admin_credentials
+      - create_admin_user
+      - domain_prefix
+      - base_dns_domain
+      - channel
+      - upgrade_acknowledgements_for
+      - tags
+      - wait_for_create_complete
+      - wait_for_std_compute_nodes_complete
+      - disable_waiting_in_destroy
+      - destroy_timeout
+      - max_hcp_cluster_wait_timeout_in_minutes
+      - max_machinepool_wait_timeout_in_minutes
+
+  - provider: terraform-redhat/rhcs
+    type: rhcs_hcp_machine_pool
+    service: rosa
+    attributes:
+      - {path: name, chapter: overview, fact: machine_pool_name}
+      - {path: subnet_id, chapter: availability, fact: machine_pool_subnet}
+      - path: auto_repair
+        chapter: availability
+        fact: machine_pool_auto_repair
+        labels: {"true": 有効, "false": 無効}
+      - {path: replicas, chapter: scalability, fact: machine_pool_replicas, unit: 台}
+    ignore:
+      - cluster
+      - autoscaling
+      - aws_node_pool
+      - version
+      - upgrade_acknowledgements_for
+      - labels
+      - taints
+      - kubelet_configs
+      - tuning_configs
+      - management
+      - ignore_deletion_error
+
+  - provider: terraform-redhat/rhcs
+    type: rhcs_rosa_oidc_config
+    service: rosa
+    attributes:
+      - path: managed
+        chapter: security
+        fact: oidc_config_managed
+        labels: {"true": Red Hat 管理, "false": 顧客管理}
+    ignore: [installer_role_arn, issuer_url, secret_arn]

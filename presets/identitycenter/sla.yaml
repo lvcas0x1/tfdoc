@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: AWS IAM Identity Center (aws_ssoadmin_* and aws_identitystore_*).
+# Source: https://aws.amazon.com/legal/service-level-agreements/ (no "Last Updated" date shown on the index), reviewed 2026-12-13.
+# Neither AWS IAM Identity Center (formerly AWS Single Sign-On) nor the Identity Store is listed on the
+# AWS SLA index; https://aws.amazon.com/iam/identity-center/sla/ and https://aws.amazon.com/single-sign-on/sla/
+# returned HTTP 404 on 2026-12-13. No other publisher offers an SLA for it.
+services:
+  - service: identitycenter
+    published: false
+    source_url: https://aws.amazon.com/legal/service-level-agreements/

@@ -238,6 +238,9 @@ func Init(opts InitOptions) (*InitResult, error) {
 			}
 		}
 	}
+	if iamIn.ProviderActions, err = PresetActions(opts.PresetFS, opts.Presets); err != nil {
+		return nil, err
+	}
 	iamFiles, err := IAMFiles(iamIn)
 	if err != nil {
 		return nil, err
@@ -271,7 +274,7 @@ func Init(opts InitOptions) (*InitResult, error) {
 		"In Codex, review and trust the project hooks with /hooks.",
 		"On GitHub, make the tfdoc check a required status check and enable \"Require review from Code Owners\" for the default branch.",
 		"In AWS IAM, create the OIDC identity provider for https://token.actions.githubusercontent.com with audience sts.amazonaws.com.",
-		"Create the drift role with the trust policy .tfdoc/iam/drift-role-trust.json and the plan role with .tfdoc/iam/plan-role-trust.json. Attach .tfdoc/iam/state-read.json to both, plus read-only (Describe/Get/List) actions for the services you document. Do not use AWS managed ReadOnlyAccess: it also allows reading data such as S3 objects.",
+		"Create the drift role with the trust policy .tfdoc/iam/drift-role-trust.json and the plan role with .tfdoc/iam/plan-role-trust.json. Attach .tfdoc/iam/state-read.json to both, plus "+providerReadStep(len(iamIn.ProviderActions) > 0)+" Do not use AWS managed ReadOnlyAccess: it also allows reading data such as S3 objects.",
 		"In the trust policies, replace "+placeholderAccount+". Keep the sub value that matches your repository: repositories created after July 15, 2026 (or opted in) use repo:OWNER@ID/REPO@ID, so fill in "+placeholderOwnerID+" and "+placeholderRepoID+"; otherwise delete that value.",
 		"Set the repository variables TFDOC_DRIFT_ROLE_ARN, TFDOC_PLAN_ROLE_ARN (optional, enables plan summaries), and AWS_REGION.",
 	)
@@ -322,4 +325,11 @@ func envNames(envs []Env) string {
 		names[i] = e.Name
 	}
 	return strings.Join(names, ", ")
+}
+
+func providerReadStep(generated bool) string {
+	if generated {
+		return ".tfdoc/iam/provider-read.json (the presets' refresh actions) and read-only (Describe/Get/List) actions for any service without a preset."
+	}
+	return "read-only (Describe/Get/List) actions for the services you document (no selected preset lists them)."
 }

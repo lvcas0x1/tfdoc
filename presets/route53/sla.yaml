@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: Amazon Route 53 (authoritative DNS).
+# Source: https://aws.amazon.com/route53/sla/ (Last Updated April 16, 2025), reviewed 2026-12-13.
+#
+# "AWS will use commercially reasonable efforts to make each Amazon Route 53
+# Hosted Zone available with the Monthly Uptime Percentages set forth in the
+# table below."
+# The table is a service credit schedule. For "a Hosted Zone (other than a
+# Hosted Zone in a GovCloud region)" its first row is "Less than 100% but
+# greater than or equal to 99.99%", so the commitment is 100%. For "a Hosted
+# Zone in a GovCloud region" the first row is "Less than 99.995% but greater
+# than or equal to 99.99%". No Route 53 fact shows the partition, so only the
+# commercial-region commitment is recorded; edit the copy for GovCloud.
+# Route 53 Resolver endpoints have a separate SLA (https://aws.amazon.com/route53/resolver/sla/);
+# this preset maps no Resolver resources.
+services:
+  - service: route53
+    select: first
+    commitments:
+      - name: Hosted Zone
+        uptime_percent: 100
+        publisher: AWS
+        source_url: https://aws.amazon.com/route53/sla/
+        checked_last_updated: "2025-04-16"

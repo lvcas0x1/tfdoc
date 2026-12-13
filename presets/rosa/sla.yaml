@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: Red Hat OpenShift Service on AWS (ROSA). The SLA is published by Red Hat, not AWS.
+# Source: Red Hat Enterprise Agreement, Product Appendix 4 "Red Hat Online Services",
+#   Exhibit B "Maintenance, Service Availability, and Credits"
+#   https://www.redhat.com/licenses/Appendix-4-Red-Hat-Online-Services-English-20250805.pdf
+#   (listed as the current English Appendix 4 at https://www.redhat.com/en/about/appendices,
+#   "last updated August 2025"; page footer "August 2025"; file name date 2025-08-05),
+#   reviewed 2026-12-13.
+# Exhibit B section 2: "Red Hat will use commercially reasonable efforts to maintain Monthly
+# Availability for Online Services at or above 99.95%."
+# Table 2(a) lists "Red Hat OpenShift Service on AWS" and "Red Hat OpenShift Service on AWS with
+# Hosted Control Planes" with the same definition of Unavailable: "No availability to a Cluster's
+# API endpoint for a Red Hat OpenShift Service on AWS Cluster." HCP and classic therefore share one
+# commitment; no condition over facts is needed.
+# Excluded from Downtime include "Any interruption caused by the Infrastructure Services" (AWS) and
+# "Any actions or inactions by you or your Authorized Users".
+# The underlying AWS infrastructure (EC2, ELB, VPC, ...) is covered by AWS's own SLAs, documented
+# by the presets that own those resources.
+services:
+  - service: rosa
+    commitments:
+      - name: ROSA cluster API endpoint
+        uptime_percent: 99.95
+        publisher: Red Hat
+        source_url: https://www.redhat.com/licenses/Appendix-4-Red-Hat-Online-Services-English-20250805.pdf
+        checked_last_updated: "2025-08-05"

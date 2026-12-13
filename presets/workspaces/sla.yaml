@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: Amazon WorkSpaces.
+# Source: https://aws.amazon.com/workspaces/sla/ (Last Updated: May 6, 2022), reviewed 2026-12-13.
+# "AWS will use commercially reasonable efforts to make Amazon WorkSpaces available with a Monthly
+# Uptime Percentage of at least 99.9%" (per AWS account, per AWS region, per monthly billing cycle).
+# "Unavailable" means that all connection events for a WorkSpace were unsuccessful during a
+# 1 minute interval.
+#
+# WorkSpaces Pools: NOT CONFIRMED as covered (UNVERIFIED). The SLA page neither mentions "Pools"
+# nor distinguishes WorkSpaces offerings, and its Last Updated date (May 6, 2022) predates the
+# launch of WorkSpaces Pools (announced June 27, 2024:
+# https://aws.amazon.com/about-aws/whats-new/2024/06/amazon-workspaces-pools-amazon-workspaces).
+# The commitment is therefore recorded only when Personal WorkSpaces (aws_workspaces_workspace)
+# exist; a configuration with only Pools gets no commitment. Confirm coverage with AWS before
+# relying on an SLA for Pools.
+services:
+  - service: workspaces
+    commitments:
+      - name: WorkSpaces Personal
+        uptime_percent: 99.9
+        when:
+          - {fact: overview.bundle_id, op: exists}
+        publisher: AWS
+        source_url: https://aws.amazon.com/workspaces/sla/
+        checked_last_updated: "2022-05-06"

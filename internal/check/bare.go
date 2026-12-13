@@ -13,11 +13,13 @@ var (
 	headingNumber = regexp.MustCompile(`^\d+(\.\d+)*\.?\s*`)
 	adrID         = regexp.MustCompile(`ADR-[A-Za-z0-9_-]+-\d+`)
 	isoDate       = regexp.MustCompile(`\d{4}-\d{2}-\d{2}`)
+	// productNames are service names whose digits are part of the name.
+	productNames = regexp.MustCompile(`Route 53`)
 )
 
 // bareValues reports numbers and known fact string values in prose that are
 // not inside a fact link (design D6). Heading numbers, ADR IDs, ISO dates,
-// and config allow patterns are exempt.
+// product names such as Route 53, and config allow patterns are exempt.
 func (c *docChecker) bareValues() {
 	known := knownStrings(c.in.Facts)
 	for _, t := range c.in.Doc.Texts {
@@ -27,6 +29,7 @@ func (c *docChecker) bareValues() {
 		}
 		s = blank(s, adrID)
 		s = blank(s, isoDate)
+		s = blank(s, productNames)
 		for _, re := range c.in.Allow {
 			s = blank(s, re)
 		}
