@@ -136,13 +136,14 @@ Each built-in resource type belongs to one preset: `aws_security_group` belongs 
 Alternative: human-declared SLA target in front matter — rejected: the SLA is AWS's specification for the configuration, so declaring it by hand duplicates and can contradict the configuration.
 
 ### D17. Open source under MIT
+Project checks run locally with `make ci` (gofmt and go vet, tests, build, dependency license check). The project uses no hosted CI: GitHub Actions was removed on 2026-12-13 to avoid cost, so every change is verified with `make ci` before it is merged. The workflows that `tfdoc init` generates for users' repositories (D13) are a product feature and are unaffected.
 tfdoc is published under the MIT License. Licenses of direct dependencies were checked against each official LICENSE file:
 - MIT: go-cty, goldmark, google/jsonschema-go, Vite, React, GoReleaser.
 - Apache-2.0: cobra, OPA, TypeScript.
 - MPL-2.0: hcl/v2, terraform-json, and the `terraform`/`hcl` TextMate grammars that Shiki bundles (from hashicorp/syntax).
 - MIT (dashboard): React Router, Shiki, `@catppuccin/palette`, the Catppuccin Shiki themes, Vitest, Testing Library.
 - MCP go-sdk is in transition from MIT to Apache-2.0, so both apply.
-- Unicode-DFS-2016: the Unicode data tables in `github.com/apparentlymart/go-textseg/v15`, an indirect dependency of hcl/v2 and go-cty (the module itself is MIT). SPDX lists it as OSI-approved (https://spdx.org/licenses/Unicode-DFS-2016.html), so it is on the CI allow list with MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, and MPL-2.0. Found by the license check on 2026-12-12.
+- Unicode-DFS-2016: the Unicode data tables in `github.com/apparentlymart/go-textseg/v15`, an indirect dependency of hcl/v2 and go-cty (the module itself is MIT). SPDX lists it as OSI-approved (https://spdx.org/licenses/Unicode-DFS-2016.html), so it is on the license allow list with MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, and MPL-2.0. Found by the license check on 2026-12-12.
 - MIT-0: `github.com/segmentio/asm`, reached through the MCP Go SDK (`segmentio/encoding`). go-licenses cannot classify MIT-0, so the Makefile ignores this package after manual verification of its LICENSE (https://github.com/segmentio/asm/blob/main/LICENSE); SPDX lists MIT-0 as OSI-approved (https://spdx.org/licenses/MIT-0.html). Its own dependencies are still checked.
 
 All are compatible with an MIT project. MPL-2.0 is file-level copyleft. Mozilla's MPL 2.0 FAQ Q8 allows distributing executables that include unmodified MPL code under a license of your choosing, provided recipients are told where to get the MPL source (https://www.mozilla.org/en-US/MPL/2.0/FAQ/). Therefore:
@@ -194,13 +195,12 @@ tfdoc/
 ├── agent/                     # agent prompts: skills/tfdoc, skills/tfdoc-import, agents-md.tmpl, style.md, embed.go
 ├── presets/                   # one directory per service: mapping.yaml, sla.yaml, examples.md, iam.yaml; embed.go (sample Terraform in testdata/presets/<id>/)
 ├── templates/                 # init templates: github/, claude/, codex/, git/, tfdoc/; embed.go
-├── schemas/                   # JSON Schemas generated from config structs (published; CI checks they are current)
+├── schemas/                   # JSON Schemas generated from config structs (published; `make test` checks they are current)
 ├── testdata/                  # fixtures: Terraform repositories, plan JSON, legacy Markdown, golden files
 ├── e2e/                       # end-to-end scenarios
 ├── docs/                      # tfdoc's own documentation
 ├── openspec/
-├── .github/workflows/         # ci.yml, release.yml
-└── .goreleaser.yaml, Makefile, go.mod, LICENSE, README.md
+└── .goreleaser.yaml, Makefile (`make ci`), go.mod, LICENSE, README.md
 ```
 
 Rationale:

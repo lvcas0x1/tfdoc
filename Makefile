@@ -1,6 +1,11 @@
-.PHONY: build test lint fmt licenses
+.PHONY: ci build test lint fmt licenses
 
 BIN := bin/tfdoc
+
+# ci runs every project check locally; the project uses no hosted CI.
+# Run it before pushing or merging.
+ci: lint test build licenses
+	./$(BIN) version
 
 build:
 	go build -o $(BIN) ./cmd/tfdoc
