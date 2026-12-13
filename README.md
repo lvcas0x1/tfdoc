@@ -67,6 +67,14 @@ Every command accepts `--repo <dir>`, and most accept `--format json`.
 - [Design document format and checks](docs/document-format.md)
 - [Importing existing documents](docs/import.md)
 
+## Development
+
+Run every project check locally before pushing or merging (the project uses no hosted CI):
+
+```sh
+make ci   # gofmt + go vet, tests, build, dependency license check
+```
+
 ## License
 
 [MIT](LICENSE)
