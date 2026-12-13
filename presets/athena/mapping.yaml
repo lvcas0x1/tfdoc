@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Amazon Athena. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attributes verified against hashicorp/aws v6.75.0 docs:
+# https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/athena_workgroup
+required_facts:
+  - {service: athena, chapter: security, facts: [result_encryption_option]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_athena_workgroup
+    service: athena
+    attributes:
+      - {path: name, chapter: overview, fact: workgroup_name}
+      - {path: state, chapter: overview, fact: workgroup_state, labels: {ENABLED: 有効, DISABLED: 無効}}
+      - {path: configuration.engine_version.selected_engine_version, chapter: overview, fact: engine_version}
+      - {path: configuration.result_configuration.output_location, chapter: overview, fact: result_output_location}
+      - {path: configuration.bytes_scanned_cutoff_per_query, chapter: performance, fact: bytes_scanned_cutoff_per_query, unit: バイト}
+      - path: configuration.publish_cloudwatch_metrics_enabled
+        chapter: performance
+        fact: cloudwatch_metrics_enabled
+        labels: {"true": 有効, "false": 無効}
+      - path: configuration.enforce_workgroup_configuration
+        chapter: security
+        fact: enforce_workgroup_configuration
+        labels: {"true": 有効, "false": 無効}
+      - {path: configuration.result_configuration.encryption_configuration.encryption_option, chapter: security, fact: result_encryption_option}
+      - {path: configuration.result_configuration.encryption_configuration.kms_key_arn, chapter: security, fact: result_kms_key}
+      - {path: configuration.result_configuration.acl_configuration.s3_acl_option, chapter: security, fact: result_s3_acl_option}
+    ignore: [description, force_destroy, configuration.result_configuration.expected_bucket_owner]
+
+  - provider: hashicorp/aws
+    type: aws_athena_database
+    service: athena
+    attributes:
+      - {path: name, chapter: overview, fact: database_name}
+      - {path: encryption_configuration.encryption_option, chapter: security, fact: database_encryption_option}
+      - {path: encryption_configuration.kms_key, chapter: security, fact: database_kms_key}
+    ignore: [bucket, comment, workgroup, force_destroy, expected_bucket_owner, properties]
+
+not_applicable:
+  - service: athena
+    chapter: scalability
+    reason: Athena はサーバーレスでありクエリ量に応じて AWS が処理能力を割り当てるため、拡張性に関わる設定を持たない
+  - service: athena
+    chapter: backup_restore
+    reason: Athena 自体はデータを保持せず、データとクエリ結果は S3、テーブル定義は AWS Glue Data Catalog に保存されるため、それぞれの設計で扱う

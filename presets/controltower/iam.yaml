@@ -1,0 +1,23 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/controltower/landing_zone.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/controltower/baseline.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/controltower/control.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/controltower/tags_gen.go;
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_awscontroltower.html
+# The Service Authorization Reference maps each API operation to several IAM actions; all of
+# them are listed (e.g. GetLandingZone also requires DescribeLandingZoneConfiguration,
+# GetAvailableUpdates, GetLandingZoneDriftStatus, and GetLandingZoneStatus).
+actions:
+  - controltower:GetLandingZone # aws_controltower_landing_zone
+  - controltower:DescribeLandingZoneConfiguration # required by GetLandingZone
+  - controltower:GetAvailableUpdates # required by GetLandingZone
+  - controltower:GetLandingZoneDriftStatus # required by GetLandingZone
+  - controltower:GetLandingZoneStatus # required by GetLandingZone
+  - controltower:GetEnabledBaseline # aws_controltower_baseline
+  - controltower:DescribeManagedAccount # required by GetEnabledBaseline
+  - controltower:DescribeManagedOrganizationalUnit # required by GetEnabledBaseline
+  - controltower:GetEnabledControl # aws_controltower_control
+  - controltower:DescribeGuardrailForTarget # required by GetEnabledControl
+  - controltower:ListEnabledControls # aws_controltower_control (state without arn)
+  - controltower:ListGuardrailsForTarget # required by ListEnabledControls
+  - controltower:ListTagsForResource # landing zone and baseline tags

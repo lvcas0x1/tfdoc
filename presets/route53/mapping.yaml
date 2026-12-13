@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Amazon Route 53 (hosted zones, records, health checks).
+# Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+required_facts:
+  - {service: route53, chapter: overview, facts: [zone_name]}
+
+not_applicable:
+  - service: route53
+    chapter: backup_restore
+    reason: ホストゾーンとレコードは Terraform で管理し、Terraform から再作成するため、バックアップの対象となる設定を持たない
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_route53_zone
+    service: route53
+    attributes:
+      - {path: name, chapter: overview, fact: zone_name}
+      - {path: comment, chapter: overview, fact: zone_comment}
+      - {path: vpc.vpc_id, chapter: security, fact: private_zone_vpc}
+      - path: enable_accelerated_recovery
+        chapter: availability
+        fact: accelerated_recovery
+        labels: {"true": 有効, "false": 無効}
+    ignore: [force_destroy, delegation_set_id, vpc.vpc_region]
+
+  - provider: hashicorp/aws
+    type: aws_route53_record
+    service: route53
+    attributes:
+      - {path: name, chapter: overview, fact: record_name}
+      - {path: type, chapter: overview, fact: record_type}
+      - {path: ttl, chapter: performance, fact: record_ttl, unit: 秒}
+      - {path: records, chapter: overview, fact: record_values}
+      - {path: alias.name, chapter: overview, fact: alias_target}
+      - path: alias.evaluate_target_health
+        chapter: availability
+        fact: alias_evaluate_target_health
+        labels: {"true": 有効, "false": 無効}
+      - {path: set_identifier, chapter: availability, fact: set_identifier}
+      - {path: health_check_id, chapter: availability, fact: record_health_check}
+      - path: failover_routing_policy.type
+        chapter: availability
+        fact: failover_role
+        labels: {PRIMARY: プライマリ, SECONDARY: セカンダリ}
+      - {path: weighted_routing_policy.weight, chapter: availability, fact: routing_weight}
+      - {path: latency_routing_policy.region, chapter: performance, fact: latency_routing_region}
+    ignore: [zone_id, alias.zone_id, allow_overwrite]
+
+  - provider: hashicorp/aws
+    type: aws_route53_health_check
+    service: route53
+    attributes:
+      - {path: type, chapter: availability, fact: health_check_type}
+      - {path: fqdn, chapter: availability, fact: health_check_fqdn}
+      - {path: port, chapter: availability, fact: health_check_port}
+      - {path: resource_path, chapter: availability, fact: health_check_path}
+      - {path: request_interval, chapter: availability, fact: health_check_interval, unit: 秒}
+      - {path: failure_threshold, chapter: availability, fact: health_check_failure_threshold, unit: 回}
+    ignore: [reference_name]

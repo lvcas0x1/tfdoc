@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: AWS WAF (v2).
+# Source: https://aws.amazon.com/waf/sla/ (Last Updated: May 5, 2022), reviewed 2026-12-13.
+# Listed in https://aws.amazon.com/legal/service-level-agreements/ as /waf/sla/.
+services:
+  - service: waf
+    select: first
+    commitments:
+      # "AWS will use commercially reasonable efforts to make AWS WAF available
+      # with a Monthly Uptime Percentage for each AWS region, during any monthly
+      # billing cycle, of at least 99.95% (the "Service Commitment")."
+      # Availability counts only requests "associated with underlying Host
+      # Services"; ""Host Services" are Amazon CloudFront, AWS Application Load
+      # Balancer, and Amazon API Gateway." Web ACLs that protect other resource
+      # types (for example AppSync or Cognito) are outside this definition; the
+      # catalog cannot test the association target, so review it by hand.
+      - name: Service Commitment
+        uptime_percent: 99.95
+        publisher: AWS
+        source_url: https://aws.amazon.com/waf/sla/
+        checked_last_updated: "2022-05-05"

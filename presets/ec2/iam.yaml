@@ -1,0 +1,30 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/ec2_instance.go
+# (resourceInstanceRead/resourceInstanceFlatten and helpers in find.go: DescribeInstances, DescribeInstanceTypes,
+# DescribeInstanceAttribute, DescribeInstanceCreditSpecifications, DescribeLaunchTemplates,
+# DescribeLaunchTemplateVersions, DescribeVolumes, DescribeTags (volume_tags), DescribeVpcs,
+# DescribeSpotInstanceRequests (spot instances only));
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/ec2_launch_template.go
+# (DescribeLaunchTemplates, DescribeLaunchTemplateVersions, DescribeInstanceTypes);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/ebs_volume.go (DescribeVolumes);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/ebs_volume_attachment.go (DescribeVolumes);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/autoscaling/group.go (DescribeAutoScalingGroups);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/autoscaling/policy.go (DescribePolicies);
+# tags of these resources are read inline from the Describe responses (no separate tag call).
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonec2.html;
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonec2autoscaling.html
+# ec2:GetPasswordData is called only when get_password_data = true; it returns the
+# (encrypted) administrator password, so it is deliberately left out.
+actions:
+  - ec2:DescribeInstances
+  - ec2:DescribeInstanceAttribute
+  - ec2:DescribeInstanceCreditSpecifications
+  - ec2:DescribeInstanceTypes
+  - ec2:DescribeLaunchTemplates
+  - ec2:DescribeLaunchTemplateVersions
+  - ec2:DescribeVolumes
+  - ec2:DescribeTags
+  - ec2:DescribeVpcs
+  - ec2:DescribeSpotInstanceRequests
+  - autoscaling:DescribeAutoScalingGroups
+  - autoscaling:DescribePolicies

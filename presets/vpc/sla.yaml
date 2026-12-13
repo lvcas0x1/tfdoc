@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: Amazon VPC.
+# The AWS SLA index (https://aws.amazon.com/legal/service-level-agreements/) lists no SLA
+# for Amazon VPC itself; it lists "Amazon VPC NAT Gateway" (https://aws.amazon.com/vpc/sla/).
+# Source: https://aws.amazon.com/vpc/sla/ (Last Updated: May 5, 2022), reviewed 2026-12-13.
+services:
+  - service: vpc
+    select: all
+    commitments:
+      # "AWS will use commercially reasonable efforts to make each NAT Gateway
+      # available with a Monthly Uptime Percentage of at least 99.9%, during any
+      # monthly billing cycle (the "Service Commitment")."
+      # Applies only when the VPC contains a NAT gateway.
+      - name: NAT Gateway
+        uptime_percent: 99.9
+        when:
+          - {fact: availability.nat_gateway_count, op: gte, value: 1}
+        publisher: AWS
+        source_url: https://aws.amazon.com/vpc/sla/
+        checked_last_updated: "2022-05-05"

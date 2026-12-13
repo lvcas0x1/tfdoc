@@ -1,0 +1,19 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ssoadmin/permission_set.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ssoadmin/tags_gen.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ssoadmin/managed_policy_attachment.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ssoadmin/account_assignment.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/identitystore/group.go;
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsiamidentitycenter.html,
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsidentitystore.html,
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsssodirectory.html
+# The SSO Admin API uses the IAM service prefix "sso". The Identity Store reference lists
+# sso-directory:DescribeGroup and sso-directory:DescribeGroups as also required by DescribeGroup.
+actions:
+  - sso:DescribePermissionSet # aws_ssoadmin_permission_set
+  - sso:ListTagsForResource # aws_ssoadmin_permission_set tags
+  - sso:ListManagedPoliciesInPermissionSet # aws_ssoadmin_managed_policy_attachment
+  - sso:ListAccountAssignments # aws_ssoadmin_account_assignment
+  - identitystore:DescribeGroup # aws_identitystore_group
+  - sso-directory:DescribeGroup # required by identitystore DescribeGroup
+  - sso-directory:DescribeGroups # required by identitystore DescribeGroup

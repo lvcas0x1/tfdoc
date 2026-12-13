@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS Transit Gateway (gateway, VPC attachments, route tables, routes).
+# Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+required_facts:
+  - {service: transitgateway, chapter: availability, facts: [attachment_subnet_ids]}
+  - {service: transitgateway, chapter: security, facts: [auto_accept_shared_attachments]}
+
+not_applicable:
+  - service: transitgateway
+    chapter: backup_restore
+    reason: Transit Gateway は通信を中継するだけでデータを保持せず、構成は Terraform で再作成するため、バックアップの対象となる設定を持たない
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_ec2_transit_gateway
+    service: transitgateway
+    attributes:
+      - {path: description, chapter: overview, fact: description}
+      - {path: amazon_side_asn, chapter: overview, fact: amazon_side_asn}
+      - path: default_route_table_association
+        chapter: overview
+        fact: default_route_table_association
+        labels: {enable: 有効, disable: 無効}
+      - path: default_route_table_propagation
+        chapter: overview
+        fact: default_route_table_propagation
+        labels: {enable: 有効, disable: 無効}
+      - {path: dns_support, chapter: overview, fact: dns_support, labels: {enable: 有効, disable: 無効}}
+      - {path: vpn_ecmp_support, chapter: performance, fact: vpn_ecmp_support, labels: {enable: 有効, disable: 無効}}
+      - path: auto_accept_shared_attachments
+        chapter: security
+        fact: auto_accept_shared_attachments
+        labels: {enable: 有効, disable: 無効}
+      - path: security_group_referencing_support
+        chapter: security
+        fact: security_group_referencing_support
+        labels: {enable: 有効, disable: 無効}
+    ignore: [transit_gateway_cidr_blocks, encryption_support, multicast_support]
+
+  - provider: hashicorp/aws
+    type: aws_ec2_transit_gateway_vpc_attachment
+    service: transitgateway
+    attributes:
+      - {path: vpc_id, chapter: overview, fact: attachment_vpc_id}
+      - {path: subnet_ids, chapter: availability, fact: attachment_subnet_ids}
+      - path: appliance_mode_support
+        chapter: availability
+        fact: appliance_mode_support
+        labels: {enable: 有効, disable: 無効}
+      - {path: dns_support, chapter: overview, fact: attachment_dns_support, labels: {enable: 有効, disable: 無効}}
+      - path: transit_gateway_default_route_table_association
+        chapter: overview
+        fact: attachment_default_association
+        labels: {"true": 有効, "false": 無効}
+      - path: transit_gateway_default_route_table_propagation
+        chapter: overview
+        fact: attachment_default_propagation
+        labels: {"true": 有効, "false": 無効}
+    ignore: [transit_gateway_id, ipv6_support, security_group_referencing_support]
+
+  - provider: hashicorp/aws
+    type: aws_ec2_transit_gateway_route_table
+    service: transitgateway
+    ignore: [transit_gateway_id]
+
+  - provider: hashicorp/aws
+    type: aws_ec2_transit_gateway_route_table_association
+    service: transitgateway
+    ignore: [transit_gateway_attachment_id, transit_gateway_route_table_id, replace_existing_association]
+
+  - provider: hashicorp/aws
+    type: aws_ec2_transit_gateway_route_table_propagation
+    service: transitgateway
+    ignore: [transit_gateway_attachment_id, transit_gateway_route_table_id]
+
+  - provider: hashicorp/aws
+    type: aws_ec2_transit_gateway_route
+    service: transitgateway
+    attributes:
+      - {path: destination_cidr_block, chapter: overview, fact: route_destination}
+      - {path: blackhole, chapter: overview, fact: route_blackhole, labels: {"true": 破棄, "false": 転送}}
+    ignore: [transit_gateway_attachment_id, transit_gateway_route_table_id]

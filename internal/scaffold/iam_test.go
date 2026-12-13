@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/lvcas0x1/tfdoc/internal/terraform"
 )
@@ -79,5 +80,33 @@ func TestIAMFilesAreValidJSON(t *testing.T) {
 	}
 	if !strings.Contains(string(files[".tfdoc/iam/drift-role-trust.json"]), "repo:o/r:ref:refs/heads/main") {
 		t.Fatal("drift role is not scoped to the default branch")
+	}
+}
+
+// Design D14: provider refresh actions come from the selected presets and
+// must be configuration reads.
+func TestPresetActions(t *testing.T) {
+	fsys := fstest.MapFS{
+		"a/iam.yaml":     {Data: []byte("actions:\n  - ec2:DescribeVpcs\n  - ec2:DescribeSubnets\n")},
+		"b/iam.yaml":     {Data: []byte("actions: [ec2:DescribeVpcs, route53:ListTagsForResource]\n")},
+		"c/mapping.yaml": {Data: []byte("resources: []\n")},
+	}
+	got, err := PresetActions(fsys, []string{"a", "b", "c"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Join(got, ",") != "ec2:DescribeSubnets,ec2:DescribeVpcs,route53:ListTagsForResource" {
+		t.Fatalf("actions = %v", got)
+	}
+	for _, bad := range []string{"s3:GetObject", "ec2:CreateVpc", "ec2 DescribeVpcs", "secretsmanager:GetSecretValue"} {
+		f := fstest.MapFS{"x/iam.yaml": {Data: []byte("actions: [\"" + bad + "\"]\n")}}
+		if _, err := PresetActions(f, []string{"x"}); err == nil {
+			t.Errorf("%s accepted", bad)
+		}
+	}
+	files, _ := IAMFiles(IAMInput{Owner: "o", Repo: "r", DefaultBranch: "main", ProviderActions: got})
+	var p struct{ Statement []struct{ Action []string } }
+	if err := json.Unmarshal(files[".tfdoc/iam/provider-read.json"], &p); err != nil || len(p.Statement[0].Action) != 3 {
+		t.Fatalf("provider-read.json = %s (%v)", files[".tfdoc/iam/provider-read.json"], err)
 	}
 }

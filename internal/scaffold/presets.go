@@ -153,6 +153,9 @@ func CheckPresets(fsys fs.FS) error {
 			}
 			owner[key] = id
 		}
+		if _, err := PresetActions(fsys, []string{id}); err != nil {
+			return err
+		}
 		if b, err := fs.ReadFile(fsys, id+"/sla.yaml"); err == nil {
 			if _, err := config.Decode[config.SLACatalog](config.KindSLA, id+"/sla.yaml", b); err != nil {
 				return err

@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: Amazon ElastiCache.
+# Source: https://aws.amazon.com/elasticache/sla/ (Last Updated: October 16, 2024), reviewed 2026-12-13.
+# "AWS makes five SLA commitments for ElastiCache: (1) an ElastiCache Serverless SLA, (2) a
+# Multi-AZ ElastiCache SLA, (3) a Cross-AZ ElastiCache SLA, (4) a Previous Generation Multi-AZ
+# ElastiCache SLA, and (5) a Single-AZ ElastiCache SLA."
+# The conditions approximate the SLA definitions with Terraform facts. Not modeled: the Redis OSS
+# Multi-AZ requirements on engine version (6.2 and above) and creation or service update date
+# (on or after January 13, 2023), and actual node placement across AZs. A Valkey replication group
+# with automatic failover but without multi_az_enabled matches no commitment. Conditions match when
+# any resource of the service satisfies them, so review the result when one environment mixes
+# several cache types.
+services:
+  - service: elasticache
+    select: first
+    commitments:
+      # "Serverless Configuration" means a cache created with "the CreateServerlessCache action".
+      # Service credits start below 99.99%.
+      - name: ElastiCache Serverless SLA
+        uptime_percent: 99.99
+        when:
+          - {fact: overview.serverless_cache_name, op: exists}
+        publisher: AWS
+        source_url: https://aws.amazon.com/elasticache/sla/
+        checked_last_updated: "2024-10-16"
+      # "Multi-AZ Configuration": for Valkey, "configured with automatic failover enabled, and ...
+      # with a primary and replica set in each shard deployed in at least two separate Availability
+      # Zones"; for Redis OSS, "with the Multi-AZ setting enabled on the cluster" (Redis OSS 6.2 and
+      # above). Service credits start below 99.99%.
+      - name: Multi-AZ ElastiCache SLA
+        uptime_percent: 99.99
+        when:
+          - {fact: availability.multi_az_enabled, op: eq, value: true}
+          - {fact: availability.automatic_failover_enabled, op: eq, value: true}
+        publisher: AWS
+        source_url: https://aws.amazon.com/elasticache/sla/
+        checked_last_updated: "2024-10-16"
+      # "Previous Generation Multi-AZ Configuration" means "an ElastiCache for Redis OSS cluster ...
+      # with automatic failover enabled, and ... with a primary and replica set in each shard deployed
+      # in at least two separate Availability Zones". Service credits start below 99.9%.
+      - name: Previous Generation Multi-AZ ElastiCache SLA
+        uptime_percent: 99.9
+        when:
+          - {fact: overview.engine, op: eq, value: redis}
+          - {fact: availability.automatic_failover_enabled, op: eq, value: true}
+        publisher: AWS
+        source_url: https://aws.amazon.com/elasticache/sla/
+        checked_last_updated: "2024-10-16"
+      # "Cross-AZ Configuration" means "an ElastiCache for Memcached cluster that ... is deployed in
+      # at least two separate Availability Zones". Service credits start below 99.9%.
+      - name: Cross-AZ ElastiCache SLA
+        uptime_percent: 99.9
+        when:
+          - {fact: availability.az_mode, op: eq, value: cross-az}
+        publisher: AWS
+        source_url: https://aws.amazon.com/elasticache/sla/
+        checked_last_updated: "2024-10-16"
+      # "Single-AZ Configuration": for Valkey and Redis OSS, a cluster "configured (x) with automatic
+      # failover not enabled, or (y) without a primary and replica set in each shard deployed in at
+      # least two separate Availability Zones". Service credits start below 99.5%.
+      - name: Single-AZ ElastiCache SLA
+        uptime_percent: 99.5
+        when:
+          - {fact: availability.automatic_failover_enabled, op: eq, value: false}
+        publisher: AWS
+        source_url: https://aws.amazon.com/elasticache/sla/
+        checked_last_updated: "2024-10-16"
+      # For Memcached, a Single-AZ Configuration is a cluster that "is deployed in a single
+      # Availability Zone (AZ) within an AWS region".
+      - name: Single-AZ ElastiCache SLA
+        uptime_percent: 99.5
+        when:
+          - {fact: availability.az_mode, op: eq, value: single-az}
+        publisher: AWS
+        source_url: https://aws.amazon.com/elasticache/sla/
+        checked_last_updated: "2024-10-16"

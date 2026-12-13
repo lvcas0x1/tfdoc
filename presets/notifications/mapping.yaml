@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS User Notifications. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attribute paths verified against hashicorp/aws v6.75.0 documentation
+# (registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/notifications_* and notificationscontacts_email_contact).
+required_facts:
+  - {service: notifications, chapter: availability, facts: [hub_region]}
+
+not_applicable:
+  - service: notifications
+    chapter: scalability
+    reason: マネージドサービスであり、容量や拡張に関わる設定を持たない
+  - service: notifications
+    chapter: backup_restore
+    reason: 通知の保存と複製はサービス側で管理され、バックアップ・リストアに関わる設定を持たない
+  - service: notifications
+    chapter: security
+    reason: 通知の配信設定のみを持ち、暗号化やアクセス制御に関わる設定を持たない
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_notifications_notification_hub
+    service: notifications
+    attributes:
+      - {path: notification_hub_region, chapter: availability, fact: hub_region}
+
+  - provider: hashicorp/aws
+    type: aws_notifications_notification_configuration
+    service: notifications
+    attributes:
+      - {path: name, chapter: overview, fact: configuration_name}
+      - path: aggregation_duration
+        chapter: performance
+        fact: aggregation_duration
+        labels: {LONG: 12 時間単位で集約, SHORT: 5 分単位で集約, NONE: 集約しない}
+    ignore: [description, tags]
+
+  - provider: hashicorp/aws
+    type: aws_notifications_event_rule
+    service: notifications
+    attributes:
+      - {path: source, chapter: overview, fact: event_source}
+      - {path: event_type, chapter: overview, fact: event_type}
+      - {path: regions, chapter: availability, fact: event_regions}
+    ignore: [event_pattern, notification_configuration_arn]
+
+  - provider: hashicorp/aws
+    type: aws_notifications_channel_association
+    service: notifications
+    ignore: [arn, notification_configuration_arn]
+
+  - provider: hashicorp/aws
+    type: aws_notificationscontacts_email_contact
+    service: notifications
+    attributes:
+      - {path: name, chapter: overview, fact: contact_name}
+      - {path: email_address, chapter: overview, fact: contact_email}
+    ignore: [tags]

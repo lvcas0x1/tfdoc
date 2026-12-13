@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS WAF (v2). Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attribute paths verified against hashicorp/aws v6.75.0 docs:
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/wafv2_web_acl
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/wafv2_ip_set
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/wafv2_web_acl_association
+# https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/wafv2_web_acl_logging_configuration
+# Empty action blocks (default_action.allow {}, rule.action.block {}, override_action.none {})
+# carry no attributes, so they produce no facts; describe them in prose.
+required_facts:
+  - {service: waf, chapter: overview, facts: [web_acl_scope]}
+  - {service: waf, chapter: security, facts: [rule_name, log_destinations]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_wafv2_web_acl
+    service: waf
+    attributes:
+      - {path: name, chapter: overview, fact: web_acl_name}
+      - {path: description, chapter: overview, fact: web_acl_description}
+      - {path: scope, chapter: overview, fact: web_acl_scope}
+      - {path: rule.name, chapter: security, fact: rule_name}
+      - {path: rule.priority, chapter: security, fact: rule_priority}
+      - {path: rule.statement.managed_rule_group_statement.vendor_name, chapter: security, fact: managed_rule_vendor}
+      - {path: rule.statement.managed_rule_group_statement.name, chapter: security, fact: managed_rule_group}
+      - {path: rule.statement.managed_rule_group_statement.version, chapter: security, fact: managed_rule_version}
+      - {path: rule.statement.ip_set_reference_statement.arn, chapter: security, fact: ip_set_reference}
+      - {path: rule.statement.geo_match_statement.country_codes, chapter: security, fact: geo_match_countries}
+      - {path: rule.statement.rate_based_statement.limit, chapter: security, fact: rate_limit, unit: リクエスト}
+      - {path: rule.statement.rate_based_statement.aggregate_key_type, chapter: security, fact: rate_aggregate_key}
+      - {path: rule.statement.rate_based_statement.evaluation_window_sec, chapter: security, fact: rate_window, unit: 秒}
+      - path: visibility_config.cloudwatch_metrics_enabled
+        chapter: security
+        fact: cloudwatch_metrics_enabled
+        labels: {"true": 有効, "false": 無効}
+      - {path: visibility_config.metric_name, chapter: security, fact: metric_name}
+      - path: visibility_config.sampled_requests_enabled
+        chapter: security
+        fact: sampled_requests_enabled
+        labels: {"true": 有効, "false": 無効}
+    # Per-rule visibility settings mirror the web ACL's and would add one fact per rule.
+    ignore: [tags, rule.visibility_config]
+
+  - provider: hashicorp/aws
+    type: aws_wafv2_ip_set
+    service: waf
+    attributes:
+      - {path: name, chapter: security, fact: ip_set_name}
+      - {path: description, chapter: security, fact: ip_set_description}
+      - {path: scope, chapter: security, fact: ip_set_scope}
+      - {path: ip_address_version, chapter: security, fact: ip_set_version}
+      - {path: addresses, chapter: security, fact: ip_set_addresses}
+    ignore: [tags]
+
+  - provider: hashicorp/aws
+    type: aws_wafv2_web_acl_association
+    service: waf
+    attributes:
+      - {path: resource_arn, chapter: overview, fact: protected_resource}
+    ignore: [web_acl_arn]
+
+  - provider: hashicorp/aws
+    type: aws_wafv2_web_acl_logging_configuration
+    service: waf
+    attributes:
+      - {path: log_destination_configs, chapter: security, fact: log_destinations}
+      - {path: logging_filter.default_behavior, chapter: security, fact: log_filter_default}
+    ignore: [resource_arn, redacted_fields, logging_filter.filter]
+
+not_applicable:
+  - service: waf
+    chapter: backup_restore
+    reason: ルールの設定のみを持ち、AWS WAF 自体にバックアップ対象のデータがない

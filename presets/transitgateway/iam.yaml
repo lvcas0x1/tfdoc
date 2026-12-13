@@ -1,0 +1,24 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: provider v6.75.0 Read functions in
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/transitgateway_.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/transitgateway_vpc_attachment.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/transitgateway_route_table.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/transitgateway_route_table_association.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/transitgateway_route_table_propagation.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/transitgateway_route.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/ec2/find.go
+# (tags come from the Describe responses; no separate tag read);
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonec2.html.
+actions:
+  # aws_ec2_transit_gateway (also read by the VPC attachment)
+  - ec2:DescribeTransitGateways
+  # aws_ec2_transit_gateway_vpc_attachment
+  - ec2:DescribeTransitGatewayVpcAttachments
+  # aws_ec2_transit_gateway_route_table
+  - ec2:DescribeTransitGatewayRouteTables
+  # aws_ec2_transit_gateway_route_table_association (also read by the VPC attachment)
+  - ec2:GetTransitGatewayRouteTableAssociations
+  # aws_ec2_transit_gateway_route_table_propagation (also read by the VPC attachment)
+  - ec2:GetTransitGatewayRouteTablePropagations
+  # aws_ec2_transit_gateway_route
+  - ec2:SearchTransitGatewayRoutes

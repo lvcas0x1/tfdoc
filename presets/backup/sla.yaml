@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: AWS Backup.
+# Source: https://aws.amazon.com/backup/sla/ (Last Updated: May 5, 2022), reviewed 2026-12-13.
+# "AWS will use commercially reasonable efforts to make AWS Backup available with a Monthly Uptime
+# Percentage, as described below, during any monthly billing cycle (the "Service Commitment")."
+# The commitment sentence states no percentage; 99.9 is the upper bound of the first service credit
+# tier: "Less than 99.9% but greater than or equal to 99.0%: 10%".
+services:
+  - service: backup
+    select: first
+    commitments:
+      - name: AWS Backup SLA
+        uptime_percent: 99.9
+        publisher: AWS
+        source_url: https://aws.amazon.com/backup/sla/
+        checked_last_updated: "2022-05-05"

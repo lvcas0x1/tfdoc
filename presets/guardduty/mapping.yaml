@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Amazon GuardDuty. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attribute paths verified against hashicorp/aws v6.75.0 documentation
+# (registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/guardduty_*).
+required_facts:
+  - {service: guardduty, chapter: overview, facts: [detector_enabled]}
+
+not_applicable:
+  - service: guardduty
+    chapter: availability
+    reason: リージョン単位のマネージドサービスであり、可用性に関わる設定を持たない
+  - service: guardduty
+    chapter: scalability
+    reason: マネージドサービスであり、容量や拡張に関わる設定を持たない
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_guardduty_detector
+    service: guardduty
+    attributes:
+      - path: enable
+        chapter: overview
+        fact: detector_enabled
+        labels: {"true": 有効, "false": 停止}
+      - path: finding_publishing_frequency
+        chapter: performance
+        fact: finding_publishing_frequency
+        labels: {FIFTEEN_MINUTES: 15 分ごと, ONE_HOUR: 1 時間ごと, SIX_HOURS: 6 時間ごと}
+    # datasources is deprecated in favor of aws_guardduty_detector_feature.
+    ignore: [region, tags, datasources]
+
+  - provider: hashicorp/aws
+    type: aws_guardduty_detector_feature
+    service: guardduty
+    attributes:
+      - {path: name, chapter: overview, fact: feature_name}
+      - path: status
+        chapter: overview
+        fact: feature_status
+        labels: {ENABLED: 有効, DISABLED: 無効}
+      - {path: additional_configuration.name, chapter: overview, fact: additional_configuration_name}
+      - path: additional_configuration.status
+        chapter: overview
+        fact: additional_configuration_status
+        labels: {ENABLED: 有効, DISABLED: 無効}
+    ignore: [region, detector_id]
+
+  - provider: hashicorp/aws
+    type: aws_guardduty_publishing_destination
+    service: guardduty
+    attributes:
+      - {path: destination_arn, chapter: backup_restore, fact: findings_destination}
+      - path: destination_type
+        chapter: backup_restore
+        fact: destination_type
+        labels: {S3: S3 バケット}
+      - {path: kms_key_arn, chapter: security, fact: findings_kms_key}
+    ignore: [region, detector_id, tags]

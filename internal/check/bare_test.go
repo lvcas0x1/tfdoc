@@ -23,3 +23,10 @@ func TestStandaloneNumbers(t *testing.T) {
 		}
 	}
 }
+
+func TestProductNamesAreExempt(t *testing.T) {
+	s := blank("Route 53 のホストゾーンに 3 件のレコードを置く", productNames)
+	if got := standaloneNumbers(s); !reflect.DeepEqual(got, []string{"3"}) {
+		t.Fatalf("standaloneNumbers = %v, want [3]", got)
+	}
+}

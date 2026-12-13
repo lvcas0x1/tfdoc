@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: AWS IAM.
+# Source: https://aws.amazon.com/legal/service-level-agreements/ (no "Last Updated" date shown on the index), reviewed 2026-12-13.
+# AWS Identity and Access Management is not listed on the AWS SLA index. The only IAM entry is
+# "AWS IAM Access Analyzer" (https://aws.amazon.com/iam/sla/, Last Updated: June 16, 2025), which
+# "is a policy governing the use of AWS Identity and Access Management Access Analyzer" and covers only
+# its custom policy checks, unused access findings, and internal access findings, not IAM itself.
+services:
+  - service: iam
+    published: false
+    source_url: https://aws.amazon.com/legal/service-level-agreements/

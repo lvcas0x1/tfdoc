@@ -58,15 +58,15 @@
 
 - [x] 7.1 Implement the preset format (resource types keyed with their provider, one preset per resource type), copy-on-init behavior, not-applicable chapters, and repository overrides; verify the use-preset, upgrade, override, one-preset-per-type, and not-applicable scenarios
 - [x] 7.2 Promote the MVP S3 mapping to the S3 preset (mapping, labels, required facts, `select: all` SLA entries per storage class, chapter examples, sample Terraform); verify the examples pass `tfdoc check` and the several-storage-classes scenario
-- [ ] 7.3 Build presets for Control Tower, Organizations, IAM, and IAM Identity Center (no published SLA; not-applicable chapters where relevant); verify each passes `tfdoc check` on its sample Terraform
-- [ ] 7.4 Build presets for Config, Security Hub, GuardDuty, and User Notifications; verify each passes `tfdoc check` on its sample Terraform
-- [ ] 7.5 Build presets for VPC (subnets, NAT gateways; NAT gateway SLA with `select: all`), Transit Gateway (Multi-AZ vs single), Security Group, and Route 53; verify each passes `tfdoc check` and the VPC-with-NAT-gateway scenario
-- [ ] 7.6 Build presets for CloudFront, WAF, EC2, and Directory Service; verify each passes `tfdoc check` on its sample Terraform
-- [ ] 7.7 Build presets for Aurora, ElastiCache, AWS Backup, Athena, and Glue; verify each passes `tfdoc check` on its sample Terraform
-- [ ] 7.8 Build the ROSA preset on the `terraform-redhat/rhcs` provider plus its `aws_*` prerequisites, with Red Hat as SLA publisher; verify the ROSA-cluster and ROSA-catalog scenarios
-- [ ] 7.9 Build the WorkSpaces preset (Personal and Pools); confirm from https://aws.amazon.com/workspaces/sla/ whether Pools is covered and record the result in the catalog; verify the preset passes `tfdoc check`
-- [ ] 7.10 Add the per-preset read-only IAM action lists (design D14); verify each action exists in the AWS Service Authorization Reference
-- [ ] 7.11 Review every preset's SLA catalog entry against the publisher's page (commitments, conditions, URL, "Last Updated" date) or `published: false` where the service is absent from https://aws.amazon.com/legal/service-level-agreements/ and has no other publisher; verify each entry's URL, percentage, and condition at review time
+- [x] 7.3 Build presets for Control Tower, Organizations, IAM, and IAM Identity Center (no published SLA; not-applicable chapters where relevant); verify each passes `tfdoc check` on its sample Terraform
+- [x] 7.4 Build presets for Config, Security Hub, GuardDuty, and User Notifications; verify each passes `tfdoc check` on its sample Terraform
+- [x] 7.5 Build presets for VPC (subnets, NAT gateways; NAT gateway SLA with `select: all`), Transit Gateway (Multi-AZ vs single), Security Group, and Route 53; verify each passes `tfdoc check` and the VPC-with-NAT-gateway scenario
+- [x] 7.6 Build presets for CloudFront, WAF, EC2, and Directory Service; verify each passes `tfdoc check` on its sample Terraform
+- [x] 7.7 Build presets for Aurora, ElastiCache, AWS Backup, Athena, and Glue; verify each passes `tfdoc check` on its sample Terraform
+- [x] 7.8 Build the ROSA preset on the `terraform-redhat/rhcs` provider plus its `aws_*` prerequisites, with Red Hat as SLA publisher; verify the ROSA-cluster and ROSA-catalog scenarios
+- [x] 7.9 Build the WorkSpaces preset (Personal and Pools); confirm from https://aws.amazon.com/workspaces/sla/ whether Pools is covered and record the result in the catalog; verify the preset passes `tfdoc check`
+- [x] 7.10 Add the per-preset read-only IAM action lists (design D14); verify each action exists in the AWS Service Authorization Reference
+- [x] 7.11 Review every preset's SLA catalog entry against the publisher's page (commitments, conditions, URL, "Last Updated" date) or `published: false` where the service is absent from https://aws.amazon.com/legal/service-level-agreements/ and has no other publisher; verify each entry's URL, percentage, and condition at review time
 
 ## 8. Drift (`tfdoc drift`)
 
@@ -80,7 +80,7 @@
 
 ## 10. Viewer (`tfdoc build`)
 
-- [ ] 10.1 Create a Figma design file with mockups of the three screens (service document with the prose-to-code connection and environment switch, history, drift) in both Catppuccin Latte and Mocha, using the palette as Figma variables and realistic content from the S3 fixture; verify every doc-viewer scenario is visible in at least one frame
+- [x] 10.1 Create a Figma design file with mockups of the three screens (service document with the prose-to-code connection and environment switch, history, drift) in both Catppuccin Latte and Mocha, using the palette as Figma variables and realistic content from the S3 fixture; verify every doc-viewer scenario is visible in at least one frame
 - [ ] 10.2 Review the Figma mockups with the user and record the approved file URL and frame links in `docs/dashboard-design.md`; verify the user has approved the mockups before any of 10.3 to 10.7 starts
 - [ ] 10.3 Create the viewer project (Vite 8.4.2, @vitejs/plugin-react 6.3.1, React 19.3.1, TypeScript 7.0.2, React Router 8.5.4 with `createHashRouter`, CSS Modules, Vitest 5.1.2 and Testing Library 16.3.3; design D12) and embed its build output via `go:embed`, and extend `make licenses` and CI to check npm dependency licenses against the same allow list; verify `tfdoc build --out site/` produces a site that loads from a static file server and the npm license check fails when the allow list excludes a license in use
 - [ ] 10.4 Generate the data bundle (document AST, facts, source excerpts, history, drift); verify a golden test of the bundle for the fixture

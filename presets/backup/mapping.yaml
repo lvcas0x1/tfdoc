@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS Backup. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attributes verified against hashicorp/aws v6.75.0 docs:
+# https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/backup_plan
+required_facts:
+  - {service: backup, chapter: backup_restore, facts: [schedule, delete_after]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_backup_vault
+    service: backup
+    attributes:
+      - {path: name, chapter: overview, fact: vault_name}
+      - {path: kms_key_arn, chapter: security, fact: kms_key}
+      - path: force_destroy
+        chapter: security
+        fact: force_destroy
+        labels: {"true": 許可する, "false": 許可しない}
+
+  - provider: hashicorp/aws
+    type: aws_backup_plan
+    service: backup
+    attributes:
+      - {path: name, chapter: overview, fact: plan_name}
+      - {path: rule.rule_name, chapter: backup_restore, fact: rule_name}
+      - {path: rule.schedule, chapter: backup_restore, fact: schedule}
+      - {path: rule.schedule_expression_timezone, chapter: backup_restore, fact: schedule_timezone}
+      - {path: rule.start_window, chapter: backup_restore, fact: start_window, unit: 分}
+      - {path: rule.completion_window, chapter: backup_restore, fact: completion_window, unit: 分}
+      - path: rule.enable_continuous_backup
+        chapter: backup_restore
+        fact: continuous_backup
+        labels: {"true": 有効, "false": 無効}
+      - {path: rule.lifecycle.cold_storage_after, chapter: backup_restore, fact: cold_storage_after, unit: 日}
+      - {path: rule.lifecycle.delete_after, chapter: backup_restore, fact: delete_after, unit: 日}
+      - {path: rule.copy_action.destination_vault_arn, chapter: availability, fact: copy_destination_vault}
+      - {path: rule.copy_action.lifecycle.delete_after, chapter: availability, fact: copy_delete_after, unit: 日}
+    ignore: [rule.target_vault_name, rule.recovery_point_tags]
+
+  - provider: hashicorp/aws
+    type: aws_backup_selection
+    service: backup
+    attributes:
+      - {path: name, chapter: overview, fact: selection_name}
+      - {path: resources, chapter: backup_restore, fact: selected_resources}
+      - {path: selection_tag.key, chapter: backup_restore, fact: selection_tag_key}
+      - {path: selection_tag.value, chapter: backup_restore, fact: selection_tag_value}
+      - {path: iam_role_arn, chapter: security, fact: backup_role}
+    ignore: [plan_id, selection_tag.type]
+
+  - provider: hashicorp/aws
+    type: aws_backup_vault_lock_configuration
+    service: backup
+    attributes:
+      - {path: min_retention_days, chapter: security, fact: lock_min_retention_days, unit: 日}
+      - {path: max_retention_days, chapter: security, fact: lock_max_retention_days, unit: 日}
+      - {path: changeable_for_days, chapter: security, fact: lock_changeable_for_days, unit: 日}
+    ignore: [backup_vault_name]
+
+not_applicable:
+  - service: backup
+    chapter: performance
+    reason: AWS Backup はマネージドサービスであり、性能を調整する設定を持たない
+  - service: backup
+    chapter: scalability
+    reason: AWS Backup は保護対象の増加に応じて AWS が処理能力を拡張するため、拡張性に関わる設定を持たない

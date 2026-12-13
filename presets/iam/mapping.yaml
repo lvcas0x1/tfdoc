@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS IAM. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attributes verified against the hashicorp/aws v6.75.0 resource docs
+# (https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/iam_role and siblings).
+required_facts:
+  - {service: iam, chapter: security, facts: [minimum_password_length]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_iam_role
+    service: iam
+    attributes:
+      - {path: name, chapter: overview, fact: role_name}
+      - {path: max_session_duration, chapter: security, fact: max_session_duration, unit: 秒}
+      - {path: permissions_boundary, chapter: security, fact: permissions_boundary}
+    # Policy documents (JSON) are described in prose; inline_policy and
+    # managed_policy_arns are deprecated in the provider.
+    ignore: [assume_role_policy, description, force_detach_policies, inline_policy, managed_policy_arns, name_prefix, path, tags]
+
+  - provider: hashicorp/aws
+    type: aws_iam_policy
+    service: iam
+    attributes:
+      - {path: name, chapter: security, fact: policy_name}
+    ignore: [policy, description, name_prefix, path, delay_after_policy_creation_in_ms, tags]
+
+  - provider: hashicorp/aws
+    type: aws_iam_role_policy_attachment
+    service: iam
+    attributes:
+      - {path: policy_arn, chapter: security, fact: attached_policy_arn}
+    # role usually references aws_iam_role and is unknown statically.
+    ignore: [role]
+
+  - provider: hashicorp/aws
+    type: aws_iam_account_password_policy
+    service: iam
+    attributes:
+      - {path: minimum_password_length, chapter: security, fact: minimum_password_length, unit: 文字}
+      - {path: require_lowercase_characters, chapter: security, fact: require_lowercase, labels: {"true": 必須, "false": 任意}}
+      - {path: require_uppercase_characters, chapter: security, fact: require_uppercase, labels: {"true": 必須, "false": 任意}}
+      - {path: require_numbers, chapter: security, fact: require_numbers, labels: {"true": 必須, "false": 任意}}
+      - {path: require_symbols, chapter: security, fact: require_symbols, labels: {"true": 必須, "false": 任意}}
+      - {path: allow_users_to_change_password, chapter: security, fact: allow_users_to_change_password, labels: {"true": 許可, "false": 禁止}}
+      - {path: max_password_age, chapter: security, fact: max_password_age, unit: 日}
+      - {path: password_reuse_prevention, chapter: security, fact: password_reuse_prevention, unit: 世代}
+      - {path: hard_expiry, chapter: security, fact: hard_expiry, labels: {"true": 有効, "false": 無効}}
+
+not_applicable:
+  - service: iam
+    chapter: availability
+    reason: IAMはグローバルに提供されるサービスであり、可用性に関わる設定を持たない
+  - service: iam
+    chapter: performance
+    reason: 認証・認可の基盤であり、性能に関わる設定を持たない
+  - service: iam
+    chapter: scalability
+    reason: 認証・認可の基盤であり、拡張性に関わる設定を持たない
+  - service: iam
+    chapter: backup_restore
+    reason: ロールやポリシーはTerraformのコードで管理し、サービスとしてのバックアップ機能を持たない

@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Amazon VPC security groups (groups and their ingress/egress rules).
+# Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Rules written inline (ingress/egress blocks of aws_security_group) and as separate
+# rule resources share the same fact names, so the security chapter lists them together.
+required_facts:
+  - {service: securitygroup, chapter: overview, facts: [group_name]}
+
+not_applicable:
+  - service: securitygroup
+    chapter: performance
+    reason: セキュリティグループは通信の許可・拒否だけを定め、性能に関わる設定を持たない
+  - service: securitygroup
+    chapter: backup_restore
+    reason: セキュリティグループはデータを保持せず、ルールは Terraform で再作成するため、バックアップの対象となる設定を持たない
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_security_group
+    service: securitygroup
+    attributes:
+      - {path: name, chapter: overview, fact: group_name}
+      - {path: description, chapter: overview, fact: group_description}
+      - {path: ingress.protocol, chapter: security, fact: ingress_protocol}
+      - {path: ingress.from_port, chapter: security, fact: ingress_from_port}
+      - {path: ingress.to_port, chapter: security, fact: ingress_to_port}
+      - {path: ingress.cidr_blocks, chapter: security, fact: ingress_cidr_ipv4}
+      - {path: ingress.ipv6_cidr_blocks, chapter: security, fact: ingress_cidr_ipv6}
+      - {path: ingress.security_groups, chapter: security, fact: ingress_source_security_group}
+      - {path: ingress.prefix_list_ids, chapter: security, fact: ingress_prefix_list}
+      - {path: ingress.self, chapter: security, fact: ingress_self, labels: {"true": 有効, "false": 無効}}
+      - {path: ingress.description, chapter: security, fact: ingress_description}
+      - {path: egress.protocol, chapter: security, fact: egress_protocol}
+      - {path: egress.from_port, chapter: security, fact: egress_from_port}
+      - {path: egress.to_port, chapter: security, fact: egress_to_port}
+      - {path: egress.cidr_blocks, chapter: security, fact: egress_cidr_ipv4}
+      - {path: egress.ipv6_cidr_blocks, chapter: security, fact: egress_cidr_ipv6}
+      - {path: egress.security_groups, chapter: security, fact: egress_destination_security_group}
+      - {path: egress.prefix_list_ids, chapter: security, fact: egress_prefix_list}
+      - {path: egress.self, chapter: security, fact: egress_self, labels: {"true": 有効, "false": 無効}}
+      - {path: egress.description, chapter: security, fact: egress_description}
+    ignore: [vpc_id, name_prefix, revoke_rules_on_delete]
+
+  - provider: hashicorp/aws
+    type: aws_vpc_security_group_ingress_rule
+    service: securitygroup
+    attributes:
+      - {path: ip_protocol, chapter: security, fact: ingress_protocol}
+      - {path: from_port, chapter: security, fact: ingress_from_port}
+      - {path: to_port, chapter: security, fact: ingress_to_port}
+      - {path: cidr_ipv4, chapter: security, fact: ingress_cidr_ipv4}
+      - {path: cidr_ipv6, chapter: security, fact: ingress_cidr_ipv6}
+      - {path: referenced_security_group_id, chapter: security, fact: ingress_source_security_group}
+      - {path: prefix_list_id, chapter: security, fact: ingress_prefix_list}
+      - {path: description, chapter: security, fact: ingress_description}
+    ignore: [security_group_id]
+
+  - provider: hashicorp/aws
+    type: aws_vpc_security_group_egress_rule
+    service: securitygroup
+    attributes:
+      - {path: ip_protocol, chapter: security, fact: egress_protocol}
+      - {path: from_port, chapter: security, fact: egress_from_port}
+      - {path: to_port, chapter: security, fact: egress_to_port}
+      - {path: cidr_ipv4, chapter: security, fact: egress_cidr_ipv4}
+      - {path: cidr_ipv6, chapter: security, fact: egress_cidr_ipv6}
+      - {path: referenced_security_group_id, chapter: security, fact: egress_destination_security_group}
+      - {path: prefix_list_id, chapter: security, fact: egress_prefix_list}
+      - {path: description, chapter: security, fact: egress_description}
+    ignore: [security_group_id]

@@ -1,0 +1,17 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/iam/role.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/iam/policy.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/iam/role_policy_attachment.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/iam/account_password_policy.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/iam/tags.go;
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_awsidentityandaccessmanagementiam.html
+actions:
+  - iam:GetRole # aws_iam_role
+  - iam:ListRolePolicies # aws_iam_role (inline policies)
+  - iam:GetRolePolicy # aws_iam_role (inline policies)
+  - iam:ListAttachedRolePolicies # aws_iam_role, aws_iam_role_policy_attachment
+  - iam:ListRoleTags # aws_iam_role tags
+  - iam:GetPolicy # aws_iam_policy
+  - iam:GetPolicyVersion # aws_iam_policy
+  - iam:ListPolicyTags # aws_iam_policy tags
+  - iam:GetAccountPasswordPolicy # aws_iam_account_password_policy

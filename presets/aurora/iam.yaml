@@ -1,0 +1,9 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/rds/cluster.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/rds/cluster_instance.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/rds/instance.go (findDBInstanceByID), https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/rds/subnet_group.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/rds/cluster_parameter_group.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/rds/tags_gen.go; https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonrds.html.
+actions:
+  - rds:DescribeDBClusters
+  - rds:DescribeDBInstances
+  - rds:DescribeDBSubnetGroups
+  - rds:DescribeDBClusterParameterGroups
+  - rds:DescribeDBClusterParameters
+  - rds:ListTagsForResource

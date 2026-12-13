@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: AWS Control Tower.
+# Source: https://aws.amazon.com/legal/service-level-agreements/ (no "Last Updated" date shown on the index), reviewed 2026-12-13.
+# AWS Control Tower is not listed on the AWS SLA index, and https://aws.amazon.com/controltower/sla/
+# returned HTTP 404 on 2026-12-13. No other publisher offers an SLA for it.
+services:
+  - service: controltower
+    published: false
+    source_url: https://aws.amazon.com/legal/service-level-agreements/

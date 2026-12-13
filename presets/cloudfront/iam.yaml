@@ -1,0 +1,9 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/cloudfront/distribution.go (resourceDistributionRead -> GetDistribution);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/cloudfront/origin_access_control.go (resourceOriginAccessControlRead -> GetOriginAccessControl);
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/cloudfront/tags_gen.go (listTags -> ListTagsForResource, distribution tags);
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazoncloudfront.html
+actions:
+  - cloudfront:GetDistribution
+  - cloudfront:GetOriginAccessControl
+  - cloudfront:ListTagsForResource

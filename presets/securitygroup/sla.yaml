@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: Amazon VPC security groups.
+# Source: https://aws.amazon.com/legal/service-level-agreements/, reviewed 2026-12-13.
+# The AWS SLA index lists no SLA for security groups. Its networking entries
+# for VPC are "Amazon VPC NAT Gateway", "Amazon VPC IP Address Manager",
+# "Amazon VPC Lattice", "Amazon VPC SSE connect", and "Amazon VPC Traffic
+# Mirroring"; none covers security groups, and no other publisher offers one.
+services:
+  - service: securitygroup
+    published: false
+    source_url: https://aws.amazon.com/legal/service-level-agreements/

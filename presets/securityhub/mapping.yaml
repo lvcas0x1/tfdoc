@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS Security Hub CSPM (aws_securityhub_* v1 resources). Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attribute paths verified against hashicorp/aws v6.75.0 documentation
+# (registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/securityhub_*).
+required_facts:
+  - {service: securityhub, chapter: security, facts: [standards_arn]}
+
+not_applicable:
+  - service: securityhub
+    chapter: performance
+    reason: マネージドサービスであり、性能に関わる設定を持たない
+  - service: securityhub
+    chapter: scalability
+    reason: マネージドサービスであり、容量や拡張に関わる設定を持たない
+  - service: securityhub
+    chapter: backup_restore
+    reason: 検出結果はサービス側で管理され、バックアップ・リストアに関わる設定を持たない
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_securityhub_account
+    service: securityhub
+    attributes:
+      - path: control_finding_generator
+        chapter: overview
+        fact: control_finding_generator
+        labels: {SECURITY_CONTROL: コントロールごとに統合, STANDARD_CONTROL: 標準ごとに個別}
+      - path: enable_default_standards
+        chapter: security
+        fact: enable_default_standards
+        labels: {"true": 有効, "false": 無効}
+      - path: auto_enable_controls
+        chapter: security
+        fact: auto_enable_controls
+        labels: {"true": 有効, "false": 無効}
+    ignore: [region]
+
+  - provider: hashicorp/aws
+    type: aws_securityhub_standards_subscription
+    service: securityhub
+    attributes:
+      - {path: standards_arn, chapter: security, fact: standards_arn}
+    ignore: [region]
+
+  - provider: hashicorp/aws
+    type: aws_securityhub_finding_aggregator
+    service: securityhub
+    attributes:
+      - path: linking_mode
+        chapter: availability
+        fact: linking_mode
+        labels:
+          ALL_REGIONS: 全リージョン
+          ALL_REGIONS_EXCEPT_SPECIFIED: 指定リージョン以外の全リージョン
+          SPECIFIED_REGIONS: 指定リージョンのみ
+          NO_REGIONS: 集約しない
+      - {path: specified_regions, chapter: availability, fact: specified_regions}
+    ignore: [region]

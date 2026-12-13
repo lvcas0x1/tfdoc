@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS Organizations. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attributes verified against the hashicorp/aws v6.75.0 resource docs
+# (https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/organizations_organization and siblings).
+required_facts:
+  - {service: organizations, chapter: overview, facts: [feature_set]}
+  - {service: organizations, chapter: security, facts: [enabled_policy_types]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_organizations_organization
+    service: organizations
+    attributes:
+      - path: feature_set
+        chapter: overview
+        fact: feature_set
+        labels: {ALL: すべての機能, CONSOLIDATED_BILLING: 一括請求のみ}
+      - {path: aws_service_access_principals, chapter: security, fact: service_access_principals}
+      - {path: enabled_policy_types, chapter: security, fact: enabled_policy_types}
+    ignore: [return_organization_only]
+
+  - provider: hashicorp/aws
+    type: aws_organizations_organizational_unit
+    service: organizations
+    attributes:
+      - {path: name, chapter: overview, fact: ou_name}
+      - {path: parent_id, chapter: overview, fact: ou_parent_id}
+    ignore: [tags]
+
+  - provider: hashicorp/aws
+    type: aws_organizations_policy
+    service: organizations
+    attributes:
+      - {path: name, chapter: security, fact: policy_name}
+      - {path: type, chapter: security, fact: policy_type}
+    # content is the policy document (JSON); the design document describes its intent in prose.
+    ignore: [content, description, skip_destroy, tags]
+
+  - provider: hashicorp/aws
+    type: aws_organizations_policy_attachment
+    service: organizations
+    attributes:
+      - {path: target_id, chapter: security, fact: policy_target}
+    # policy_id usually references aws_organizations_policy and is unknown statically.
+    ignore: [policy_id, skip_destroy]
+
+  - provider: hashicorp/aws
+    type: aws_organizations_delegated_administrator
+    service: organizations
+    attributes:
+      - {path: account_id, chapter: security, fact: delegated_admin_account}
+      - {path: service_principal, chapter: security, fact: delegated_service}
+
+not_applicable:
+  - service: organizations
+    chapter: availability
+    reason: 組織の構成管理であり、可用性に関わる設定を持たない
+  - service: organizations
+    chapter: performance
+    reason: 組織の構成管理であり、性能に関わる設定を持たない
+  - service: organizations
+    chapter: scalability
+    reason: 組織の構成管理であり、拡張性に関わる設定を持たない
+  - service: organizations
+    chapter: backup_restore
+    reason: 組織の構成はTerraformのコードで管理し、サービスとしてのバックアップ機能を持たない

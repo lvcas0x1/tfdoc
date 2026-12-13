@@ -1,0 +1,91 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Amazon VPC (VPC, subnets, internet and NAT gateways, Elastic IPs, flow logs).
+# Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+required_facts:
+  - {service: vpc, chapter: overview, facts: [vpc_cidr_block]}
+  - {service: vpc, chapter: availability, facts: [subnet_az]}
+  - {service: vpc, chapter: security, facts: [flow_log_traffic_type]}
+
+not_applicable:
+  - service: vpc
+    chapter: backup_restore
+    reason: VPC はデータを保持せず、構成は Terraform で再作成するため、バックアップの対象となる設定を持たない
+
+derived:
+  # Number of distinct AZs that hold subnets.
+  - service: vpc
+    chapter: availability
+    fact: az_count
+    op: distinct_count
+    of: availability.subnet_az
+  # Number of NAT gateways. Counted over a top-level attribute, which yields a
+  # fact per NAT gateway even when it is unset, so the SLA condition does not
+  # depend on whether connectivity_type is written in the configuration.
+  - service: vpc
+    chapter: availability
+    fact: nat_gateway_count
+    op: count
+    of: availability.nat_gateway_connectivity
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_vpc
+    service: vpc
+    attributes:
+      - {path: cidr_block, chapter: overview, fact: vpc_cidr_block}
+      - path: enable_dns_support
+        chapter: overview
+        fact: dns_support
+        labels: {"true": 有効, "false": 無効}
+      - path: enable_dns_hostnames
+        chapter: overview
+        fact: dns_hostnames
+        labels: {"true": 有効, "false": 無効}
+      - {path: instance_tenancy, chapter: overview, fact: instance_tenancy, labels: {default: 共有, dedicated: 専有}}
+
+  - provider: hashicorp/aws
+    type: aws_subnet
+    service: vpc
+    attributes:
+      - {path: cidr_block, chapter: overview, fact: subnet_cidr_block}
+      - {path: availability_zone, chapter: availability, fact: subnet_az}
+      - path: map_public_ip_on_launch
+        chapter: security
+        fact: map_public_ip_on_launch
+        labels: {"true": 有効, "false": 無効}
+    ignore: [vpc_id]
+
+  - provider: hashicorp/aws
+    type: aws_internet_gateway
+    service: vpc
+    ignore: [vpc_id]
+
+  - provider: hashicorp/aws
+    type: aws_eip
+    service: vpc
+    attributes:
+      - {path: domain, chapter: overview, fact: eip_domain}
+
+  - provider: hashicorp/aws
+    type: aws_nat_gateway
+    service: vpc
+    attributes:
+      - path: connectivity_type
+        chapter: availability
+        fact: nat_gateway_connectivity
+        labels: {public: パブリック, private: プライベート}
+      - path: availability_mode
+        chapter: availability
+        fact: nat_gateway_availability_mode
+        labels: {zonal: ゾーン, regional: リージョン}
+    ignore: [allocation_id, subnet_id, vpc_id, availability_zone_address]
+
+  - provider: hashicorp/aws
+    type: aws_flow_log
+    service: vpc
+    attributes:
+      - {path: traffic_type, chapter: security, fact: flow_log_traffic_type, labels: {ALL: すべての通信, ACCEPT: 許可された通信, REJECT: 拒否された通信}}
+      - {path: log_destination_type, chapter: security, fact: flow_log_destination_type}
+      - {path: log_destination, chapter: security, fact: flow_log_destination}
+      - {path: max_aggregation_interval, chapter: security, fact: flow_log_aggregation_interval, unit: 秒}
+    ignore: [vpc_id, subnet_id, eni_id, iam_role_arn]

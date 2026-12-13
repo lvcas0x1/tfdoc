@@ -1,0 +1,32 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: Amazon Aurora.
+# Source: https://aws.amazon.com/rds/aurora/sla/ (Last Updated: March 12, 2025), reviewed 2026-12-13.
+# "AWS makes two SLA commitments for Amazon Aurora: (1) a Multi-AZ SLA that governs each
+# Amazon Aurora cluster deployed across two or more AZs; and (2) a Single-AZ SLA that
+# governs each Amazon Aurora cluster that is deployed to one AZ."
+# Not modeled: the Limitless Database clause ("compute redundancy set to a value greater
+# than zero"), which depends on the shard group, not on aws_rds_cluster instances.
+# Amazon Aurora DSQL has its own SLA page and Terraform resource (aws_dsql_cluster) and is
+# not part of this preset.
+services:
+  - service: aurora
+    select: first
+    commitments:
+      # "Multi-AZ Cluster" means "an Amazon Aurora cluster ... that includes instances in at
+      # least two availability zones". Service credits start below 99.99%.
+      - name: Multi-AZ SLA
+        uptime_percent: 99.99
+        when:
+          - {fact: availability.az_count, op: gte, value: 2}
+        publisher: AWS
+        source_url: https://aws.amazon.com/rds/aurora/sla/
+        checked_last_updated: "2025-03-12"
+      # "Single-AZ Cluster" means "an Amazon Aurora cluster ... that limits all instances in
+      # the Amazon Aurora cluster to a common Availability Zone". Service credits start below 99.9%.
+      - name: Single-AZ SLA
+        uptime_percent: 99.9
+        when:
+          - {fact: availability.az_count, op: eq, value: 1}
+        publisher: AWS
+        source_url: https://aws.amazon.com/rds/aurora/sla/
+        checked_last_updated: "2025-03-12"

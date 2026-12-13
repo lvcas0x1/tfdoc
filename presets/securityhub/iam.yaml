@@ -1,0 +1,10 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/securityhub/account.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/securityhub/standards_subscription.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/securityhub/finding_aggregator.go;
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_securityhub.html
+# None of these resource types supports tags in the provider, so no tag read is needed.
+actions:
+  - securityhub:DescribeHub
+  - securityhub:GetEnabledStandards
+  - securityhub:GetFindingAggregator

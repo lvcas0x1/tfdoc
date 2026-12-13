@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: AWS Glue.
+# Source: https://aws.amazon.com/glue/sla/ (Last Updated: May 2, 2022), reviewed 2026-12-13.
+# Included Services: "AWS Glue Studio, AWS Glue Crawlers, AWS Glue Data Catalog, AWS Glue Schema
+# Registry, and AWS Glue ETL ("Glue ETL Services")" and "AWS Glue DataBrew".
+services:
+  - service: glue
+    select: first
+    commitments:
+      # "AWS will use commercially reasonable efforts to make each Included Service available with a
+      # Monthly Uptime Percentage for each AWS region, during any monthly billing cycle, of at least 99.9%"
+      - name: AWS Glue SLA
+        uptime_percent: 99.9
+        publisher: AWS
+        source_url: https://aws.amazon.com/glue/sla/
+        checked_last_updated: "2022-05-02"

@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: Amazon Aurora. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Covers Aurora clusters (engine aurora-mysql or aurora-postgresql). aws_rds_cluster with
+# engine mysql or postgres is a Multi-AZ DB cluster of Amazon RDS, which this preset does not cover.
+# Attributes verified against hashicorp/aws v6.75.0 docs:
+# https://registry.terraform.io/providers/hashicorp/aws/6.75.0/docs/resources/rds_cluster
+required_facts:
+  - {service: aurora, chapter: availability, facts: [az_count]}
+  - {service: aurora, chapter: backup_restore, facts: [backup_retention_period]}
+  - {service: aurora, chapter: security, facts: [storage_encrypted]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_rds_cluster
+    service: aurora
+    attributes:
+      - {path: cluster_identifier, chapter: overview, fact: cluster_identifier}
+      - {path: engine, chapter: overview, fact: engine}
+      - {path: engine_version, chapter: overview, fact: engine_version}
+      - {path: storage_type, chapter: performance, fact: storage_type}
+      - {path: serverlessv2_scaling_configuration.min_capacity, chapter: scalability, fact: serverless_min_acu, unit: ACU}
+      - {path: serverlessv2_scaling_configuration.max_capacity, chapter: scalability, fact: serverless_max_acu, unit: ACU}
+      - {path: backup_retention_period, chapter: backup_restore, fact: backup_retention_period, unit: 日}
+      - {path: preferred_backup_window, chapter: backup_restore, fact: preferred_backup_window}
+      - path: skip_final_snapshot
+        chapter: backup_restore
+        fact: skip_final_snapshot
+        labels: {"true": 取得しない, "false": 取得する}
+      - path: deletion_protection
+        chapter: backup_restore
+        fact: deletion_protection
+        labels: {"true": 有効, "false": 無効}
+      - {path: preferred_maintenance_window, chapter: availability, fact: preferred_maintenance_window}
+      - path: storage_encrypted
+        chapter: security
+        fact: storage_encrypted
+        labels: {"true": 有効, "false": 無効}
+      - {path: kms_key_id, chapter: security, fact: kms_key}
+      - path: manage_master_user_password
+        chapter: security
+        fact: manage_master_user_password
+        labels: {"true": 有効, "false": 無効}
+      - path: iam_database_authentication_enabled
+        chapter: security
+        fact: iam_database_authentication
+        labels: {"true": 有効, "false": 無効}
+      - {path: enabled_cloudwatch_logs_exports, chapter: security, fact: cloudwatch_logs_exports}
+    ignore:
+      - database_name
+      - master_username
+      - db_subnet_group_name
+      - db_cluster_parameter_group_name
+      - vpc_security_group_ids
+      - final_snapshot_identifier
+      - copy_tags_to_snapshot
+      - apply_immediately
+
+  - provider: hashicorp/aws
+    type: aws_rds_cluster_instance
+    service: aurora
+    attributes:
+      - {path: identifier, chapter: overview, fact: instance_identifier}
+      - {path: instance_class, chapter: performance, fact: instance_class}
+      - {path: availability_zone, chapter: availability, fact: instance_az}
+      - {path: promotion_tier, chapter: availability, fact: promotion_tier}
+      - path: performance_insights_enabled
+        chapter: performance
+        fact: performance_insights_enabled
+        labels: {"true": 有効, "false": 無効}
+      - {path: monitoring_interval, chapter: performance, fact: monitoring_interval, unit: 秒}
+      - path: publicly_accessible
+        chapter: security
+        fact: publicly_accessible
+        labels: {"true": 許可する, "false": 許可しない}
+    ignore:
+      - cluster_identifier
+      - engine
+      - engine_version
+      - db_subnet_group_name
+      - db_parameter_group_name
+      - monitoring_role_arn
+      - auto_minor_version_upgrade
+      - apply_immediately
+
+  - provider: hashicorp/aws
+    type: aws_db_subnet_group
+    service: aurora
+    attributes:
+      - {path: name, chapter: availability, fact: subnet_group_name}
+      - {path: subnet_ids, chapter: availability, fact: subnet_ids}
+    ignore: [description]
+
+  - provider: hashicorp/aws
+    type: aws_rds_cluster_parameter_group
+    service: aurora
+    attributes:
+      - {path: family, chapter: overview, fact: parameter_group_family}
+      - {path: parameter.name, chapter: security, fact: parameter_name}
+      - {path: parameter.value, chapter: security, fact: parameter_value}
+    ignore: [name, description, parameter.apply_method]
+
+# Number of distinct Availability Zones across the cluster's instances. The
+# Aurora SLA distinguishes Multi-AZ clusters (instances in at least two AZs)
+# from Single-AZ clusters; sla.yaml selects the commitment from this fact.
+derived:
+  - service: aurora
+    chapter: availability
+    fact: az_count
+    op: distinct_count
+    of: availability.instance_az
+

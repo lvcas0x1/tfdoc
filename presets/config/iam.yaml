@@ -1,0 +1,15 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/configservice/configuration_recorder.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/configservice/configuration_recorder_status.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/configservice/delivery_channel.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/configservice/retention_configuration.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/configservice/config_rule.go,
+# https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/configservice/tags_gen.go;
+# https://docs.aws.amazon.com/service-authorization/latest/reference/list_config.html
+actions:
+  - config:DescribeConfigRules
+  - config:DescribeConfigurationRecorderStatus
+  - config:DescribeConfigurationRecorders
+  - config:DescribeDeliveryChannels
+  - config:DescribeRetentionConfigurations
+  - config:ListTagsForResource

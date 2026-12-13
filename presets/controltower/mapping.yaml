@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/mapping.schema.json
+# Preset: AWS Control Tower. Copied into .tfdoc/mapping.yaml by tfdoc init; edit the copy to adjust.
+# Attributes verified against the hashicorp/aws v6.75.0 resource docs
+# (https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/controltower_landing_zone and siblings).
+required_facts:
+  - {service: controltower, chapter: overview, facts: [landing_zone_version]}
+  - {service: controltower, chapter: security, facts: [control_identifier]}
+
+resources:
+  - provider: hashicorp/aws
+    type: aws_controltower_landing_zone
+    service: controltower
+    attributes:
+      - {path: version, chapter: overview, fact: landing_zone_version}
+      - {path: remediation_types, chapter: security, fact: remediation_types}
+    # manifest_json is one JSON document (governed Regions, logging, security roles, ...);
+    # tfdoc cannot address keys inside it, so the design document describes it in prose.
+    ignore: [manifest_json, region, tags]
+
+  - provider: hashicorp/aws
+    type: aws_controltower_baseline
+    service: controltower
+    attributes:
+      - {path: baseline_identifier, chapter: overview, fact: baseline_identifier}
+      - {path: baseline_version, chapter: overview, fact: baseline_version}
+      - {path: target_identifier, chapter: overview, fact: baseline_target}
+    ignore: [parameters, region, tags]
+
+  - provider: hashicorp/aws
+    type: aws_controltower_control
+    service: controltower
+    attributes:
+      - {path: control_identifier, chapter: security, fact: control_identifier}
+      - {path: target_identifier, chapter: security, fact: control_target}
+    ignore: [parameters, region]
+
+not_applicable:
+  - service: controltower
+    chapter: performance
+    reason: マルチアカウント環境の統制であり、性能に関わる設定を持たない
+  - service: controltower
+    chapter: scalability
+    reason: マルチアカウント環境の統制であり、拡張性に関わる設定を持たない
+  - service: controltower
+    chapter: backup_restore
+    reason: ランディングゾーンとコントロールはTerraformのコードで管理し、サービスとしてのバックアップ機能を持たない

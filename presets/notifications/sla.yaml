@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/lvcas0x1/tfdoc/main/schemas/sla.schema.json
+# Preset: AWS User Notifications.
+# Source: https://aws.amazon.com/legal/service-level-agreements/ (index page; no Last Updated date shown), reviewed 2026-12-13.
+# AWS User Notifications is not listed in the AWS SLA index, and https://aws.amazon.com/notifications/sla/
+# returns HTTP 404. No other publisher offers an SLA for it.
+services:
+  - service: notifications
+    published: false
+    source_url: https://aws.amazon.com/legal/service-level-agreements/

@@ -1,0 +1,8 @@
+# Read-only actions the AWS provider calls to refresh this preset's resources (design D14).
+# Sources: https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/elasticache/replication_group.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/elasticache/serverless_cache.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/elasticache/cluster.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/elasticache/subnet_group.go, https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/elasticache/tags_gen.go; https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonelasticache.html.
+actions:
+  - elasticache:DescribeReplicationGroups
+  - elasticache:DescribeCacheClusters
+  - elasticache:DescribeServerlessCaches
+  - elasticache:DescribeCacheSubnetGroups
+  - elasticache:ListTagsForResource
