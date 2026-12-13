@@ -34,16 +34,11 @@ environments:
 services: [s3]
 bare_value_allow:
   - '20[0-9]{2}年'
-publish:
-  target: s3
-  bucket: example-tfdoc-site
-  prefix: docs/
 ```
 
 - `environments` (required, at least one): `name`, the Terraform root module `root`, and `tfvars` applied in order. `plan_json` is optional and fills facts that static evaluation cannot resolve.
 - `services`: services to document. All mapped services are documented when omitted.
 - `bare_value_allow`: regular expressions for text that the bare-value check ignores.
-- `publish.target`: `github_pages` or `s3`. `bucket` is required for `s3`.
 
 ## `.tfdoc/schema/sections.yaml`
 

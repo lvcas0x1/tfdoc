@@ -27,9 +27,13 @@ Each history entry SHALL list the ADRs added or whose status changed in that pul
 - **WHEN** history runs again after one new PR was merged
 - **THEN** only that PR is fetched and added
 
-### Requirement: Authentication through a token
-`tfdoc history` SHALL authenticate to GitHub with a token from the environment and SHALL fail with a clear message when none is available.
+### Requirement: Authentication through the GitHub CLI or a token
+`tfdoc history` SHALL authenticate to GitHub with a token from the environment or, when none is set, with the token of the logged-in GitHub CLI (`gh auth token`), and SHALL fail with a clear message when neither is available.
+
+#### Scenario: Logged in with gh
+- **WHEN** no token is set in the environment and the user is logged in with `gh auth login`
+- **THEN** history uses the GitHub CLI's token
 
 #### Scenario: No token
-- **WHEN** no GitHub token is set
-- **THEN** history exits non-zero and states which environment variable is required
+- **WHEN** no GitHub token is set and the GitHub CLI is not logged in
+- **THEN** history exits non-zero and says to run `gh auth login` or set the environment variable

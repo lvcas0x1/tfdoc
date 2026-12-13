@@ -34,6 +34,6 @@ func newDriftCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&opts.Env, "env", "", "environment the plan belongs to")
 	cmd.Flags().StringVar(&opts.PlanJSON, "plan-json", "", "refresh-only plan in JSON form")
-	cmd.Flags().StringVar(&format, "format", "text", "output format: text or json (json includes fingerprints for issue deduplication)")
+	cmd.Flags().StringVar(&format, "format", "text", "output format: text or json (json includes fingerprints to compare runs)")
 	return cmd
 }

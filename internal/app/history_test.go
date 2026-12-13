@@ -94,7 +94,7 @@ func TestHistory(t *testing.T) {
 	var calls int32
 	srv := graphQLServer(t, &prs, &calls)
 	defer srv.Close()
-	opts := HistoryOptions{RepoRoot: repo, GitHubRepo: "example/infra", Endpoint: srv.URL, Getenv: env(map[string]string{"GITHUB_TOKEN": "test-token"})}
+	opts := HistoryOptions{RepoRoot: repo, GitHubRepo: "example/infra", Endpoint: srv.URL, Getenv: env(map[string]string{"GITHUB_TOKEN": "test-token"}), GHToken: func() string { t.Fatal("gh is not consulted when a token is set"); return "" }}
 
 	res, err := History(context.Background(), opts)
 	if err != nil {
@@ -144,8 +144,8 @@ func TestHistory(t *testing.T) {
 
 // Scenario: No token.
 func TestHistoryRequiresToken(t *testing.T) {
-	_, err := History(context.Background(), HistoryOptions{RepoRoot: copyRepo(t), Getenv: env(nil)})
-	if err == nil || !strings.Contains(err.Error(), "GITHUB_TOKEN") {
+	_, err := History(context.Background(), HistoryOptions{RepoRoot: copyRepo(t), Getenv: env(nil), GHToken: func() string { return "" }})
+	if err == nil || !strings.Contains(err.Error(), "gh auth login") || !strings.Contains(err.Error(), "GITHUB_TOKEN") {
 		t.Fatalf("err = %v", err)
 	}
 }
@@ -161,5 +161,19 @@ func TestGitHubRepoFromRemote(t *testing.T) {
 		if m == nil || m[1]+"/"+m[2] != want {
 			t.Errorf("%s -> %v, want %s", in, m, want)
 		}
+	}
+}
+
+// Scenario: Logged in with gh.
+func TestHistoryUsesGitHubCLIToken(t *testing.T) {
+	repo := copyRepo(t)
+	gitRun(t, repo, "init", "-q")
+	prs := []fakePR{}
+	var calls int32
+	srv := graphQLServer(t, &prs, &calls)
+	defer srv.Close()
+	_, err := History(context.Background(), HistoryOptions{RepoRoot: repo, GitHubRepo: "example/infra", Endpoint: srv.URL, Getenv: env(nil), GHToken: func() string { return "test-token" }})
+	if err != nil || calls == 0 {
+		t.Fatalf("err = %v, calls = %d", err, calls)
 	}
 }

@@ -4,10 +4,8 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 
@@ -186,7 +184,7 @@ func Init(opts InitOptions) (*InitResult, error) {
 	}{
 		{"AGENTS.md", func() (bool, error) { return WriteAgentsMD(opts.Root) }},
 		{".gitignore", func() (bool, error) {
-			return mergeBlock(opts.Root, ".gitignore", codeownersBegin, codeownersEnd, codeownersBegin+"\n.tfdoc/.state/\n"+codeownersEnd+"\n")
+			return mergeBlock(opts.Root, ".gitignore", codeownersBegin, codeownersEnd, codeownersBegin+"\n.tfdoc/.state/\ndocs/status/\n"+codeownersEnd+"\n")
 		}},
 		{".claude/settings.json", func() (bool, error) { return WriteClaudeSettings(opts.Root) }},
 		{".codex/hooks.json", func() (bool, error) { return WriteCodexHooks(opts.Root) }},
@@ -205,32 +203,16 @@ func Init(opts InitOptions) (*InitResult, error) {
 		res.Changes = append(res.Changes, Change{Path: ".git/hooks/pre-commit", Action: "skipped", Note: skipped})
 		res.ManualSteps = append(res.ManualSteps, "Run `tfdoc check` in your pre-commit hook: "+skipped+".")
 	}
-	wf := WorkflowData{Version: InstallVersion(opts.Version), Envs: envs, DefaultBranch: DefaultBranch(opts.Root), Publish: "github_pages", Cron: DefaultCron}
+	tfEnvs := envs
 	if cur, err := config.LoadFile[config.Config](config.KindConfig, filepath.Join(opts.Root, ".tfdoc", "config.yaml")); err == nil {
-		wf.Envs = nil
+		tfEnvs = nil
 		for _, e := range cur.Environments {
-			wf.Envs = append(wf.Envs, Env{Name: e.Name, Root: e.Root, Tfvars: e.Tfvars})
+			tfEnvs = append(tfEnvs, Env{Name: e.Name, Root: e.Root, Tfvars: e.Tfvars})
 		}
-		if cur.Publish != nil {
-			wf.Publish, wf.Bucket, wf.Prefix = cur.Publish.Target, cur.Publish.Bucket, cur.Publish.Prefix
-		}
-	}
-	written, kept, err := WriteWorkflows(opts.Root, opts.Templates, wf)
-	if err != nil {
-		return nil, err
-	}
-	for _, w := range written {
-		res.add(w, true, "")
-	}
-	for _, k := range kept {
-		res.add(k, false, "already exists; left unchanged")
 	}
 
-	iamIn := IAMInput{DefaultBranch: wf.DefaultBranch, Owner: "<GITHUB_OWNER>", Repo: "<GITHUB_REPO>"}
-	if o, r, ok := originRepo(opts.Root); ok {
-		iamIn.Owner, iamIn.Repo = o, r
-	}
-	for _, e := range wf.Envs {
+	var iamIn IAMInput
+	for _, e := range tfEnvs {
 		if b, ok := terraform.FindS3Backend(opts.Root, e.Root); ok {
 			iamIn.StateBucket, iamIn.StateKMSKeyID = b.Bucket, b.KMSKeyID
 			if b.Key != "" && !contains(iamIn.StateKeys, b.Key) {
@@ -272,11 +254,9 @@ func Init(opts InitOptions) (*InitResult, error) {
 		"Review .tfdoc/config.yaml: environments were detected as "+envNames(envs)+".",
 		"Run `tfdoc scan`, then ask your agent to write the documents (the tfdoc skill reads `tfdoc todo`).",
 		"In Codex, review and trust the project hooks with /hooks.",
-		"On GitHub, make the tfdoc check a required status check and enable \"Require review from Code Owners\" for the default branch.",
-		"In AWS IAM, create the OIDC identity provider for https://token.actions.githubusercontent.com with audience sts.amazonaws.com.",
-		"Create the drift role with the trust policy .tfdoc/iam/drift-role-trust.json and the plan role with .tfdoc/iam/plan-role-trust.json. Attach .tfdoc/iam/state-read.json to both, plus "+providerReadStep(len(iamIn.ProviderActions) > 0)+" Do not use AWS managed ReadOnlyAccess: it also allows reading data such as S3 objects.",
-		"In the trust policies, replace "+placeholderAccount+". Keep the sub value that matches your repository: repositories created after July 15, 2026 (or opted in) use repo:OWNER@ID/REPO@ID, so fill in "+placeholderOwnerID+" and "+placeholderRepoID+"; otherwise delete that value.",
-		"Set the repository variables TFDOC_DRIFT_ROLE_ARN, TFDOC_PLAN_ROLE_ARN (optional, enables plan summaries), and AWS_REGION.",
+		"On GitHub, enable \"Require review from Code Owners\" for the default branch.",
+		"For drift checks and plan JSON, give the AWS identity the agent uses for `terraform plan` (for example a read-only role you assume locally) the policies .tfdoc/iam/state-read.json and "+providerReadStep(len(iamIn.ProviderActions) > 0)+" Do not use AWS managed ReadOnlyAccess: it also allows reading data such as S3 objects.",
+		"Log in to GitHub with `gh auth login` so the agent and `tfdoc history` can read pull requests.",
 	)
 	if iamIn.StateBucket == "" {
 		res.ManualSteps = append(res.ManualSteps, "No backend \"s3\" block was found: replace <STATE_BUCKET> and <STATE_KEY> in .tfdoc/iam/state-read.json.")
@@ -301,23 +281,6 @@ func (r *InitResult) addUpdate(rel string, changed bool) {
 }
 
 func containsPath(list []string, p string) bool { return contains(list, p) }
-
-var originRe = regexp.MustCompile(`github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?/?$`)
-
-// originRepo reads owner and name from the origin remote.
-func originRepo(root string) (string, string, bool) {
-	cmd := exec.Command("git", "remote", "get-url", "origin")
-	cmd.Dir = root
-	out, err := cmd.Output()
-	if err != nil {
-		return "", "", false
-	}
-	m := originRe.FindStringSubmatch(strings.TrimSpace(string(out)))
-	if m == nil {
-		return "", "", false
-	}
-	return m[1], m[2], true
-}
 
 func envNames(envs []Env) string {
 	names := make([]string, len(envs))

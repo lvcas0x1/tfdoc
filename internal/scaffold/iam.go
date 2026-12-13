@@ -3,54 +3,19 @@ package scaffold
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
 	"path"
 )
 
-// IAMInput describes what the generated IAM documents grant.
+// IAMInput describes what the generated IAM documents grant. tfdoc runs no
+// CI, so the policies are for the AWS identity the agent uses locally for
+// `terraform plan` (drift checks and plan JSON).
 type IAMInput struct {
-	Owner, Repo   string // GitHub repository
-	DefaultBranch string
 	StateBucket   string // empty when the S3 backend is not detected
 	StateKeys     []string
 	StateKMSKeyID string
 	// ProviderActions are the read-only refresh actions of the selected
 	// presets; empty when no selected preset has iam.yaml.
 	ProviderActions []string
-}
-
-const (
-	placeholderAccount = "<AWS_ACCOUNT_ID>"
-	placeholderOwnerID = "<GITHUB_OWNER_ID>"
-	placeholderRepoID  = "<GITHUB_REPO_ID>"
-)
-
-// subjects returns both GitHub OIDC sub formats for a context: the classic
-// repo:OWNER/REPO:<context> and the immutable repo:OWNER@ID/REPO@ID:<context>
-// used by repositories created after July 15, 2026 or opted in
-// (https://docs.github.com/en/actions/reference/security/oidc).
-func subjects(in IAMInput, context string) []string {
-	return []string{
-		fmt.Sprintf("repo:%s/%s:%s", in.Owner, in.Repo, context),
-		fmt.Sprintf("repo:%s@%s/%s@%s:%s", in.Owner, placeholderOwnerID, in.Repo, placeholderRepoID, context),
-	}
-}
-
-// TrustPolicy lets GitHub Actions assume a role through OIDC for one context
-// only (exact matches, no wildcards).
-func TrustPolicy(in IAMInput, context string) map[string]any {
-	return map[string]any{
-		"Version": "2012-10-17",
-		"Statement": []any{map[string]any{
-			"Effect":    "Allow",
-			"Principal": map[string]any{"Federated": "arn:aws:iam::" + placeholderAccount + ":oidc-provider/token.actions.githubusercontent.com"},
-			"Action":    "sts:AssumeRoleWithWebIdentity",
-			"Condition": map[string]any{"StringEquals": map[string]any{
-				"token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-				"token.actions.githubusercontent.com:sub": subjects(in, context),
-			}},
-		}},
-	}
 }
 
 // StateReadPolicy grants read-only access to the Terraform state (design
@@ -105,9 +70,7 @@ func unique(in []string) []string {
 // IAMFiles returns the IAM documents init writes under .tfdoc/iam/.
 func IAMFiles(in IAMInput) (map[string][]byte, error) {
 	docs := map[string]any{
-		".tfdoc/iam/drift-role-trust.json": TrustPolicy(in, "ref:refs/heads/"+in.DefaultBranch),
-		".tfdoc/iam/plan-role-trust.json":  TrustPolicy(in, "pull_request"),
-		".tfdoc/iam/state-read.json":       StateReadPolicy(in),
+		".tfdoc/iam/state-read.json": StateReadPolicy(in),
 	}
 	if len(in.ProviderActions) > 0 {
 		docs[".tfdoc/iam/provider-read.json"] = ProviderReadPolicy(in.ProviderActions)

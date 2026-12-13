@@ -56,7 +56,6 @@ func TestInvalidFixtures(t *testing.T) {
 	}{
 		{"config-no-env.yaml", KindConfig, "/properties/environments"},
 		{"config-null-env.yaml", KindConfig, "/properties/environments"},
-		{"config-bad-target.yaml", KindConfig, "/properties/publish/properties/target"},
 		{"config-dup-env.yaml", KindConfig, `duplicate environment name "prod"`},
 		{"config-unknown-key.yaml", KindConfig, "region"},
 		{"sections-bad-id.yaml", KindSections, "/properties/chapters/items/properties/id"},
